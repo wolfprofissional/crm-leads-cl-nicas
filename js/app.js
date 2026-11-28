@@ -18,6 +18,7 @@ const ABAS = [
 
 // ---------- inicialização e login ----------
 async function boot() {
+  if (location.hash === '#cadastro') { location.replace('cadastro.html'); return; }
   document.title = CONFIG.APP_NAME;
   state.store = await createStore();
   if (state.store.demo) return entrar();
