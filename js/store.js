@@ -101,7 +101,7 @@ class SupabaseStore {
 // ---------------------------------------------------------------------
 //  DEMONSTRAÇÃO (dados de exemplo salvos no navegador)
 // ---------------------------------------------------------------------
-const DEMO_KEY = 'lumi-demo-v1';
+const DEMO_KEY = 'isso-crm-demo-v3';
 
 class DemoStore {
   demo = true;
@@ -170,60 +170,77 @@ function gerarDemo() {
   const pick = a => a[Math.floor(r() * a.length)];
   const clinica = { id: 'demo-clinica', nome: 'Clínica Sorriso & Pele', whatsapp: '31999990000' };
 
-  const nomes = ['Ana Paula Ribeiro', 'Juliana Costa', 'Mariana Alves', 'Fernanda Lima', 'Camila Rocha', 'Patrícia Souza',
-    'Bruna Martins', 'Letícia Gomes', 'Aline Ferreira', 'Carla Mendes', 'Renata Dias', 'Vanessa Cardoso', 'Beatriz Nunes',
-    'Larissa Teixeira', 'Gabriela Pinto', 'Tatiane Barros', 'Débora Moreira', 'Priscila Araújo', 'Rafaela Castro',
-    'Natália Freitas', 'Lucas Oliveira', 'Rodrigo Santos', 'Thiago Carvalho', 'Marcelo Azevedo', 'Eduardo Melo',
-    'Sabrina Lopes', 'Isabela Vieira', 'Daniela Campos', 'Cristina Batista', 'Helena Monteiro', 'Paula Fonseca',
-    'Jéssica Ramos', 'Amanda Correia', 'Luana Pires', 'Viviane Rezende', 'Simone Duarte', 'Kátia Moura',
-    'Flávia Antunes', 'Raquel Siqueira', 'Bianca Prado', 'Elaine Cunha', 'Márcia Tavares', 'Roberta Lacerda',
-    'Silvia Brandão', 'Mônica Peixoto', 'Talita Andrade'];
+  const nomes = ['Ana', 'Juliana', 'Mariana', 'Fernanda', 'Camila', 'Patrícia', 'Bruna', 'Letícia', 'Aline', 'Carla',
+    'Renata', 'Vanessa', 'Beatriz', 'Larissa', 'Gabriela', 'Tatiane', 'Débora', 'Priscila', 'Rafaela', 'Natália',
+    'Lucas', 'Rodrigo', 'Thiago', 'Marcelo', 'Eduardo', 'Sabrina', 'Isabela', 'Daniela', 'Cristina', 'Helena',
+    'Paula', 'Jéssica', 'Amanda', 'Luana', 'Viviane', 'Simone', 'Kátia', 'Flávia', 'Raquel', 'Bianca', 'Elaine',
+    'Márcia', 'Roberta', 'Sílvia', 'Mônica', 'Talita', 'Gustavo', 'Felipe', 'Carolina', 'Lívia'];
+  const sobren = ['Ribeiro', 'Costa', 'Alves', 'Lima', 'Rocha', 'Souza', 'Martins', 'Gomes', 'Ferreira', 'Mendes',
+    'Dias', 'Cardoso', 'Nunes', 'Teixeira', 'Pinto', 'Barros', 'Moreira', 'Araújo', 'Castro', 'Freitas', 'Oliveira',
+    'Santos', 'Carvalho', 'Azevedo', 'Melo', 'Lopes', 'Vieira', 'Campos', 'Batista', 'Monteiro', 'Fonseca', 'Ramos'];
   const precos = { 'Lente de contato dental': 12000, 'Clareamento': 900, 'Implante': 4500, 'Alinhadores': 7000,
-    'Avaliação odontológica': 200, 'Harmonização facial': 5500, 'Botox': 1200, 'Preenchimento labial': 1600,
+    'Avaliação odontológica': 250, 'Harmonização facial': 5500, 'Botox': 1200, 'Preenchimento labial': 1600,
     'Bioestimulador': 2500, 'Limpeza de pele': 250, 'Depilação a laser': 1800 };
-  const origensPeso = ['Anúncio Meta', 'Anúncio Meta', 'Anúncio Meta', 'Instagram', 'Instagram', 'Google',
-    'Indicação', 'Indicação', 'Site', 'WhatsApp'];
-  const notasExemplo = ['Pediu valores por WhatsApp.', 'Quer parcelar no cartão.', 'Prefere horário após as 18h.',
-    'Veio pela campanha de lentes.', 'Vai conversar com o marido.', 'Já fez clareamento antes.'];
+  const procPeso = ['Lente de contato dental', 'Lente de contato dental', 'Clareamento', 'Clareamento', 'Implante',
+    'Alinhadores', 'Avaliação odontológica', 'Harmonização facial', 'Harmonização facial', 'Botox', 'Botox',
+    'Preenchimento labial', 'Bioestimulador', 'Limpeza de pele', 'Limpeza de pele', 'Depilação a laser'];
+  const origensPeso = ['WhatsApp pelo Instagram', 'WhatsApp pelo Instagram', 'WhatsApp pelo Instagram', 'WhatsApp pelo Instagram',
+    'WhatsApp pelo site', 'WhatsApp pelo site', 'WhatsApp pelo site', 'Direct do Instagram', 'Direct do Instagram',
+    'Anúncio', 'Anúncio', 'Google', 'Indicação', 'Indicação'];
+  const notas = ['Pediu valores por WhatsApp.', 'Quer parcelar no cartão.', 'Prefere horário após as 18h.',
+    'Viu o antes e depois no Instagram.', 'Vai conversar com o marido.', 'Já fez clareamento antes.', 'Indicação da Paula.'];
 
   const DIA = 86400000, agora = Date.now();
-  const hoje0 = new Date(); hoje0.setHours(0, 0, 0, 0);
+  const h0 = new Date(); h0.setHours(0, 0, 0, 0);
   const isoData = ms => { const d = new Date(ms); const z = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
 
   const leads = [], historico = [];
-  nomes.forEach((nome, i) => {
-    const idade = Math.floor(r() ** 1.3 * 88); // mais leads recentes
-    const criado = agora - idade * DIA - Math.floor(r() * 10) * 3600000;
-    const proc = pick(Object.keys(precos));
-    let etapa;
-    const x = r();
-    if (idade < 3) etapa = x < 0.6 ? 'novo' : 'contato';
-    else if (idade < 12) etapa = x < 0.15 ? 'novo' : x < 0.45 ? 'contato' : x < 0.7 ? 'agendado' : x < 0.82 ? 'compareceu' : x < 0.92 ? 'fechou' : 'perdido';
-    else etapa = x < 0.08 ? 'contato' : x < 0.16 ? 'agendado' : x < 0.26 ? 'compareceu' : x < 0.6 ? 'fechou' : 'perdido';
+  let i = 0;
+  for (let dia = 180; dia >= 0; dia--) {
+    const base = h0.getTime() - dia * DIA;
+    const dow = new Date(base).getDay();
+    const media = dow === 0 ? 0.6 : dow === 6 ? 2 : 4.2;
+    const n = Math.max(0, Math.round(media + (r() - 0.5) * 4));
+    for (let j = 0; j < n; j++) {
+      const criado = base + (8 + r() * 12) * 3600000;
+      if (criado > agora) continue;
+      const idade = (agora - criado) / DIA;
+      const proc = pick(procPeso);
+      const x = r();
+      let etapa;
+      if (idade < 2) etapa = x < 0.55 ? 'novo' : 'contato';
+      else if (idade < 10) etapa = x < 0.1 ? 'novo' : x < 0.4 ? 'contato' : x < 0.62 ? 'agendado' : x < 0.74 ? 'compareceu' : x < 0.86 ? 'fechou' : 'perdido';
+      else etapa = x < 0.02 ? 'contato' : x < 0.04 ? 'compareceu' : x < 0.33 ? 'fechou' : 'perdido';
 
-    const aberto = ['novo', 'contato', 'agendado', 'compareceu'].includes(etapa);
-    const fechadoEm = etapa === 'fechou' ? Math.min(agora - DIA / 2, criado + (2 + Math.floor(r() * 9)) * DIA) : null;
-    const atualizado = fechadoEm ?? (aberto ? Math.min(agora, criado + Math.floor(r() * 3) * DIA) : Math.min(agora, criado + 6 * DIA));
-    let retorno = null;
-    if (aberto && etapa !== 'agendado' && r() < 0.8) retorno = isoData(hoje0.getTime() + Math.floor(r() * 9 - 3) * DIA);
-    const lead = {
-      id: 'demo-' + i, clinica_id: clinica.id, nome,
-      telefone: `(31) 9${8000 + Math.floor(r() * 1999)}-${1000 + Math.floor(r() * 8999)}`,
-      procedimento: proc, origem: pick(origensPeso), etapa,
-      valor: (etapa === 'fechou' || etapa === 'compareceu') ? Math.round(precos[proc] * (0.85 + r() * 0.4) / 50) * 50 : null,
-      motivo_perda: etapa === 'perdido' ? pick(['Preço', 'Não respondeu', 'Não respondeu', 'Fechou com outra clínica', 'Sem interesse no momento']) : null,
-      proximo_retorno: retorno,
-      data_avaliacao: etapa === 'agendado'
-        ? new Date(hoje0.getTime() + (1 + Math.floor(r() * 8)) * DIA + (9 + Math.floor(r() * 9)) * 3600000).toISOString() : null,
-      observacoes: r() < 0.4 ? pick(notasExemplo) : null,
-      criado_em: new Date(criado).toISOString(),
-      atualizado_em: new Date(atualizado).toISOString(),
-      fechado_em: fechadoEm ? new Date(fechadoEm).toISOString() : null,
-    };
-    leads.push(lead);
-    historico.push({ id: novoId(), lead_id: lead.id, clinica_id: clinica.id, tipo: 'etapa', texto: 'criado>novo', criado_em: lead.criado_em });
-    if (etapa !== 'novo') historico.push({ id: novoId(), lead_id: lead.id, clinica_id: clinica.id, tipo: 'etapa', texto: 'novo>' + etapa, criado_em: lead.atualizado_em });
-  });
+      const aberto = ['novo', 'contato', 'agendado', 'compareceu'].includes(etapa);
+      let avaliacao = null;
+      if (etapa === 'agendado') avaliacao = h0.getTime() + Math.floor(r() * 8) * DIA + (9 + Math.floor(r() * 9)) * 3600000;
+      else if (['compareceu', 'fechou'].includes(etapa) || (etapa === 'perdido' && r() < 0.35))
+        avaliacao = Math.min(agora - 3600000, criado + (1 + Math.floor(r() * 5)) * DIA);
+      if (avaliacao) { const d = new Date(avaliacao); d.setHours(9 + Math.floor(r() * 9), r() < 0.5 ? 0 : 30, 0, 0); avaliacao = Math.min(d.getTime(), etapa === 'agendado' ? Infinity : agora - 3600000); }
+      const fechado = etapa === 'fechou' ? Math.min(agora - 1800000, (avaliacao || criado) + Math.floor(r() ** 2 * 12) * DIA + (2 + r() * 6) * 3600000) : null;
+      const atualizado = fechado ?? (aberto ? Math.min(agora, criado + Math.floor(r() * 3) * DIA) : Math.min(agora, criado + (3 + r() * 6) * DIA));
+      let retorno = null;
+      if (aberto && etapa !== 'agendado' && r() < 0.85) retorno = isoData(h0.getTime() + (r() < 0.12 ? -1 - Math.floor(r() * 3) : Math.floor(r() * 7)) * DIA);
+
+      const lead = {
+        id: 'demo-' + (i++), clinica_id: clinica.id, nome: pick(nomes) + ' ' + pick(sobren),
+        telefone: `(31) 9${8000 + Math.floor(r() * 1999)}-${1000 + Math.floor(r() * 8999)}`,
+        procedimento: proc, origem: pick(origensPeso), etapa,
+        valor: (etapa === 'fechou' || (etapa === 'compareceu' && r() < 0.7)) ? Math.round(precos[proc] * (0.8 + r() * 0.5) / 50) * 50 : null,
+        motivo_perda: etapa === 'perdido' ? pick(['Preço', 'Preço', 'Não respondeu', 'Não respondeu', 'Não respondeu', 'Fechou com outra clínica', 'Sem interesse no momento']) : null,
+        proximo_retorno: retorno,
+        data_avaliacao: avaliacao ? new Date(avaliacao).toISOString() : null,
+        observacoes: r() < 0.35 ? pick(notas) : null,
+        criado_em: new Date(criado).toISOString(),
+        atualizado_em: new Date(atualizado).toISOString(),
+        fechado_em: fechado ? new Date(fechado).toISOString() : null,
+      };
+      leads.push(lead);
+      historico.push({ id: novoId(), lead_id: lead.id, clinica_id: clinica.id, tipo: 'etapa', texto: 'criado>novo', criado_em: lead.criado_em });
+      if (etapa !== 'novo') historico.push({ id: novoId(), lead_id: lead.id, clinica_id: clinica.id, tipo: 'etapa', texto: 'novo>' + etapa, criado_em: lead.atualizado_em });
+    }
+  }
   return { clinicas: [clinica], leads, historico };
 }

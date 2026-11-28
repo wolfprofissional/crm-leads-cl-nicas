@@ -1,21 +1,30 @@
 // =====================================================================
-//  Configurações do sistema — é aqui que você personaliza.
+//  Isso! CRM — configurações (é aqui que você personaliza)
 // =====================================================================
 
 export const CONFIG = {
-  // Nome que aparece no topo e na aba do navegador (provisório)
-  APP_NAME: 'Lumi Leads',
+  APP_NAME: 'Isso! CRM',
 
   // Conexão com o Supabase (Project Settings > API).
-  // Deixe vazio para rodar em MODO DEMONSTRAÇÃO, com dados de exemplo.
-  // A "anon key" é pública por natureza: a segurança fica no banco (RLS).
+  // Vazio = MODO DEMONSTRAÇÃO, com dados de exemplo salvos só no navegador.
+  // A "anon key" é pública por natureza: quem protege os dados é o banco (RLS).
   SUPABASE_URL: '',
   SUPABASE_ANON_KEY: '',
 
-  // Mensagem que já vem escrita ao clicar no botão de WhatsApp
+  // Mensagens prontas do botão de WhatsApp
   WHATSAPP_MSG: 'Olá, {nome}! Tudo bem? Aqui é da {clinica} 😊',
+  WHATSAPP_CONFIRMA: 'Olá, {nome}! Passando para confirmar sua avaliação {quando} aqui na {clinica}. Podemos confirmar? 😊',
 
-  ORIGENS: ['Instagram', 'Anúncio Meta', 'Google', 'Site', 'Indicação', 'WhatsApp', 'Outro'],
+  // De onde o cliente chegou (a maioria chega pelo WhatsApp do site ou do Instagram)
+  ORIGENS: [
+    'WhatsApp pelo Instagram',
+    'WhatsApp pelo site',
+    'Direct do Instagram',
+    'Anúncio',
+    'Google',
+    'Indicação',
+    'Outro',
+  ],
 
   PROCEDIMENTOS: [
     'Lente de contato dental', 'Clareamento', 'Implante', 'Alinhadores', 'Avaliação odontológica',
@@ -28,12 +37,12 @@ export const CONFIG = {
 
 // Etapas do funil (a chave não muda; o rótulo pode ser renomeado à vontade)
 export const ETAPAS = [
-  { id: 'novo',       nome: 'Novo lead' },
-  { id: 'contato',    nome: 'Em contato' },
-  { id: 'agendado',   nome: 'Avaliação agendada' },
-  { id: 'compareceu', nome: 'Compareceu' },
-  { id: 'fechou',     nome: 'Fechou' },
-  { id: 'perdido',    nome: 'Perdido' },
+  { id: 'novo',       nome: 'Novo contato',  curto: 'Novo' },
+  { id: 'contato',    nome: 'Em conversa',   curto: 'Conversa' },
+  { id: 'agendado',   nome: 'Avaliação marcada', curto: 'Marcada' },
+  { id: 'compareceu', nome: 'Compareceu',    curto: 'Veio' },
+  { id: 'fechou',     nome: 'Fechou',        curto: 'Fechou' },
+  { id: 'perdido',    nome: 'Perdido',       curto: 'Perdido' },
 ];
 
 export const ETAPAS_ABERTAS = ['novo', 'contato', 'agendado', 'compareceu'];

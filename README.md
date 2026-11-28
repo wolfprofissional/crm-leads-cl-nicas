@@ -1,25 +1,28 @@
-# Lumi Leads — painel de leads para clínicas
+# Isso! CRM — painel de contatos e vendas para clínicas
 
 Sistema simples para clínicas de estética e odontologia controlarem seus leads:
 funil em colunas, ficha do lead com WhatsApp, lembretes de retorno e painel de resultados.
 Cada clínica entra com seu próprio login e vê **somente os próprios leads**.
 
-> "Lumi Leads" é um nome provisório. Para trocar, edite `APP_NAME` em `js/config.js`.
+> Identidade visual da Isso!: grafite, vermelho desejo, pedra e marfim, com Fraunces e DM Sans.
+> Cores em `css/styles.css` (`:root`), textos e listas em `js/config.js`.
 
-## O que já funciona (etapas 1 e 2)
+## O que já funciona
 
-- **Funil** — Novo lead → Em contato → Avaliação agendada → Compareceu → Fechou / Perdido.
-  Arraste os cards entre as colunas (no celular, abra o card e toque na etapa).
-- **Ficha do lead** — nome, WhatsApp, procedimento, origem, data da avaliação, valor,
-  motivo da perda, próximo retorno, observações e histórico de contatos.
-- **Botão de WhatsApp** com mensagem pronta (edite `WHATSAPP_MSG` em `js/config.js`).
-- **Retornos** — atrasados, de hoje, leads novos sem contato, próximos 7 dias e avaliações agendadas.
-- **Resultados** — leads recebidos, avaliações, vendas, faturamento, conversão, ticket médio,
-  origem dos leads, procedimentos mais procurados e motivos de perda.
-- **Várias clínicas** — se um usuário (ex.: a agência) tiver acesso a mais de uma clínica,
-  aparece um seletor no topo.
-- **Modo demonstração** — sem configurar o Supabase, o sistema abre com dados de exemplo
-  (salvos só no navegador). Ótimo para mostrar a clínicas antes de vender.
+- **Funil** — Novo contato → Em conversa → Avaliação marcada → Compareceu → Fechou / Perdido.
+  - Barra **"Chegou mensagem?"** para anotar em segundos quem chamou no WhatsApp do site ou do Instagram.
+  - Arraste os cards entre colunas ou use a seta do card para avançar de etapa (no celular, as pílulas levam a cada coluna).
+  - Cards mostram retorno atrasado, avaliação marcada, orçamento e contatos parados há dias.
+- **Retornos** — a agenda do dia: atrasados, retornar hoje, contatos sem resposta e avaliações de hoje,
+  com faixa dos próximos 7 dias. Ações rápidas: WhatsApp com mensagem pronta, confirmar avaliação,
+  "Compareceu", "Faltou", "Marcou avaliação" e adiar (amanhã, +3, +7 dias).
+- **Resultados** — calendário de cada dia com faturamento, atendimentos e vendas (cor mais forte = dia que
+  vendeu mais) e total de cada semana; atalhos Dia / Semana / Mês / Ano, setas para navegar e **filtro de datas
+  personalizado** que move todas as métricas juntas. Comparação com o período anterior, gráficos diários,
+  detalhamento por dia, semana ou mês, origem das vendas, procedimentos, funil de conversão e motivos de perda.
+  Clique em um dia para ver as vendas, avaliações e atendimentos daquele dia.
+- **Ficha do contato** com WhatsApp, etapa, valor, motivo de perda, lembrete de retorno e histórico.
+- **Várias clínicas** com seletor no topo e **modo demonstração** com 6 meses de dados de exemplo.
 
 ## Estrutura
 
@@ -28,7 +31,11 @@ index.html            página principal
 css/styles.css        visual (cores da marca em :root)
 js/config.js          nome, conexão com Supabase, origens, procedimentos, etapas
 js/store.js           acesso aos dados (Supabase ou demonstração)
-js/app.js             telas e funcionamento
+js/app.js             login, estrutura, ficha do contato e ações
+js/funil.js           tela do funil
+js/retornos.js        tela de retornos
+js/resultados.js      tela de resultados (calendário e métricas)
+js/util.js, state.js  utilidades e estado
 supabase/schema.sql   banco de dados + segurança por clínica
 supabase/nova-clinica.sql  como cadastrar uma clínica e dar acesso
 ```
