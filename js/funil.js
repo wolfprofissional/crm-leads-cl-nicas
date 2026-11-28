@@ -111,7 +111,7 @@ export function render() {
         ${CONFIG.ORIGENS.map(o => `<option ${o === state.filtroOrigem ? 'selected' : ''}>${esc(o)}</option>`).join('')}
       </select>
       <button class="filtro-chip ${state.soAtrasados ? 'on' : ''}" id="f-atrasados" type="button" aria-pressed="${state.soAtrasados}">
-        Retornos pendentes <b>${atrasados}</b>
+        Retornos pendentes ${atrasados ? `<b>${atrasados}</b>` : ''}
       </button>
       <span class="barra-info">${plural(hojeNovos, 'paciente novo', 'pacientes novos')} hoje</span>
     </div>

@@ -139,7 +139,19 @@ class DemoStore {
 
   async getSession() { return { demo: true }; }
   async signOut() {}
-  async signUp() { await new Promise(r => setTimeout(r, 700)); return { sessao: false, demo: true }; }
+  // Na demonstração, o cadastro cria um consultório só deste navegador, vazio e com o nome informado
+  async signUp(d) {
+    await new Promise(r => setTimeout(r, 500));
+    const fim = new Date(); fim.setDate(fim.getDate() + (CONFIG.DIAS_TESTE || 14));
+    const z = n => String(n).padStart(2, '0');
+    const clinica = { id: novoId(), nome: d.clinica_nome, whatsapp: d.whatsapp, status: 'teste',
+      teste_ate: `${fim.getFullYear()}-${z(fim.getMonth() + 1)}-${z(fim.getDate())}` };
+    this.db.clinicas = [clinica];
+    this.#salvar();
+    lsSet('isso-clinica', clinica.id);
+    lsSet('isso-view', 'funil');
+    return { sessao: true, demo: true };
+  }
   async listClinicas() { return structuredClone(this.db.clinicas); }
   async listLeads(cid) {
     return structuredClone(this.db.leads.filter(l => l.clinica_id === cid)

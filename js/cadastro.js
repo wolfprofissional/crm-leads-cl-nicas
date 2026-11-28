@@ -105,7 +105,14 @@ async function enviar(e) {
 function sucesso(d, r) {
   const ok = $('.cad-ok');
   const primeiro = d.responsavel.replace(/^(dr\.?a?|dra\.?)\s+/i, '').split(/\s+/)[0];
-  if (r.sessao) {
+  if (r.sessao && r.demo) {
+    ok.innerHTML = `<span class="ok-mark">isso<span class="bang">!</span></span>
+      <h2>Bem-vindo(a), ${esc(primeiro)}.</h2>
+      <p>O <b>${esc(d.clinica_nome)}</b> foi criado, vazio e pronto para receber os primeiros pacientes. Abrindo seu painel…</p>
+      <p class="muted small">Versão de demonstração: este consultório fica salvo só neste navegador.</p>
+      <a class="btn btn-primary btn-lg btn-bloco" href="index.html">Abrir meu painel</a>`;
+    setTimeout(() => { location.href = 'index.html'; }, 2500);
+  } else if (r.sessao) {
     ok.innerHTML = `<span class="ok-mark">isso<span class="bang">!</span></span>
       <h2>Bem-vindo(a), ${esc(primeiro)}.</h2>
       <p>O <b>${esc(d.clinica_nome)}</b> já está no Isso! CRM. Abrindo seu painel…</p>
