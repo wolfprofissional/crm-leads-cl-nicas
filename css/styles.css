@@ -488,3 +488,64 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* =====================================================================
+   CADASTRO
+   ===================================================================== */
+.pg-cadastro { background: var(--marfim); }
+.cad { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.cad-marca { background: var(--grafite); color: var(--marfim); padding: clamp(28px, 5vw, 72px); display: flex; flex-direction: column; gap: 40px; position: relative; overflow: hidden; }
+.cad-marca::after { content: "!"; position: absolute; right: -3vw; bottom: -10vw; font-family: var(--titulo); font-size: 44vw; line-height: 1; color: var(--vermelho); opacity: .08; pointer-events: none; }
+.logo-medio .logo-mark { font-size: 40px; }
+.logo-medio .logo-crm { font-size: 12px; }
+.cad-texto { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; position: relative; z-index: 1; max-width: 560px; }
+.cad-texto h1 { font-size: clamp(34px, 4.4vw, 54px); font-weight: 500; line-height: 1.04; letter-spacing: -.02em; }
+.cad-lead { font-size: 18px; line-height: 1.5; color: var(--pedra-2); max-width: 46ch; }
+.cad-lista { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.cad-lista li { display: flex; flex-direction: column; gap: 2px; padding: 14px 0 14px 22px; border-top: 1px solid var(--grafite-3); position: relative; }
+.cad-lista li::before { content: ""; position: absolute; left: 0; top: 22px; width: 8px; height: 8px; border-radius: 50%; background: var(--vermelho-claro); }
+.cad-lista b { font-size: 16px; }
+.cad-lista span { font-size: 14.5px; color: var(--pedra); }
+.cad-rodape { font-size: 13px; color: var(--pedra); position: relative; z-index: 1; }
+
+.cad-form { display: flex; justify-content: center; align-items: flex-start; padding: clamp(28px, 5vw, 72px) 20px; }
+.cad-card { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 22px; scroll-margin-top: 16px; }
+.passos { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.passos li { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--tinta-3); padding-bottom: 10px; border-bottom: 2px solid var(--pedra-2); }
+.passos li span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--pedra-3); color: var(--tinta-2); flex: none; }
+.passos li.on { color: var(--tinta); border-color: var(--vermelho); }
+.passos li.on span { background: var(--grafite); color: var(--marfim); }
+.passos li.feito { color: var(--tinta-2); border-color: var(--grafite); }
+.passos li.feito span { background: var(--verde); color: #fff; }
+.passo { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.passo > legend { font-family: var(--titulo); font-size: clamp(26px, 3vw, 32px); font-weight: 500; letter-spacing: -.01em; line-height: 1.1; padding: 0; margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.passo > legend .sobre { font-family: var(--texto); font-size: 13.5px; margin: 0; }
+.passo > legend + * { margin-top: 0; }
+.opc { font-weight: 500; color: var(--tinta-3); font-size: 12px; }
+.grid-cidade { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }
+.escolha { border: 0; padding: 0; margin: 0; }
+.escolha legend { font-size: 13px; font-weight: 600; color: var(--tinta-2); margin-bottom: 8px; padding: 0; }
+.aceite { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 500; font-size: 13.5px; color: var(--tinta-2); line-height: 1.45; cursor: pointer; }
+.aceite input { width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; flex: none; accent-color: var(--grafite); }
+.invalido { border-color: var(--vermelho) !important; box-shadow: 0 0 0 3px var(--vermelho-suave); }
+.btn-bloco { width: 100%; }
+.cad-acoes { display: flex; gap: 8px; }
+.cad-ok { align-items: flex-start; gap: 14px; }
+.cad-ok h2 { font-family: var(--titulo); font-size: 30px; font-weight: 500; }
+.cad-ok p { font-size: 16px; line-height: 1.5; color: var(--tinta-2); }
+.ok-mark { font-family: var(--titulo); font-size: 64px; line-height: 1; }
+.cad-login { font-size: 14px; color: var(--tinta-2); text-align: center; }
+.cad-login a { color: var(--tinta); font-weight: 700; }
+.auth-cadastro { font-size: 14px; color: var(--tinta-2); text-align: center; margin-top: 6px; }
+.auth-cadastro a { color: var(--tinta); font-weight: 700; }
+.selo-teste { font-size: 12px; font-weight: 700; color: var(--grafite); background: var(--marfim); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.selo-teste.acabando { background: var(--vermelho); color: #fff; }
+
+@media (max-width: 900px) {
+  .cad { grid-template-columns: minmax(0, 1fr); }
+  .cad-marca { gap: 22px; padding-bottom: 32px; }
+  .cad-lista, .cad-rodape { display: none; }
+  .cad-texto h1 { font-size: clamp(30px, 8vw, 40px); }
+  .cad-lead { font-size: 16px; }
+  .selo-teste { display: none; }
+}

@@ -34,7 +34,7 @@ export const ddmm = k => k ? `${k.slice(8, 10)}/${k.slice(5, 7)}` : '';
 export const hora = ts => { const d = new Date(ts); return `${z(d.getHours())}:${z(d.getMinutes())}`; };
 export const dataHora = ts => `${ddmm(diaDe(ts))} ${hora(ts)}`;
 export const diasDesde = ts => Math.max(0, Math.floor((Date.now() - new Date(ts).getTime()) / 86400000));
-export const ha = ts => { const d = diasDesde(ts); return d === 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`; };
+export const ha = ts => { const d = Math.max(0, diasEntre(diaDe(ts), hoje())); return d === 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`; };
 export const toLocalInput = ts => { if (!ts) return ''; const d = new Date(ts); return `${isoDia(d)}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];

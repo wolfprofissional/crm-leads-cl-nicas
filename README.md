@@ -1,4 +1,4 @@
-# Isso! CRM — painel de contatos e vendas para clínicas
+# Isso! CRM — o CRM do consultório odontológico
 
 Sistema simples para clínicas de estética e odontologia controlarem seus leads:
 funil em colunas, ficha do lead com WhatsApp, lembretes de retorno e painel de resultados.
@@ -24,10 +24,16 @@ Cada clínica entra com seu próprio login e vê **somente os próprios leads**.
 - **Ficha do contato** com WhatsApp, etapa, valor, motivo de perda, lembrete de retorno e histórico.
 - **Várias clínicas** com seletor no topo e **modo demonstração** com 6 meses de dados de exemplo.
 
+- **Cadastro do consultório** (`cadastro.html`) — o dentista cria a própria conta em 2 passos
+  (dados do consultório e acesso). O banco cria a clínica automaticamente, em **teste grátis de 14 dias**,
+  e o dentista já entra como dono. Quando o teste acaba, o painel mostra um aviso para falar com a agência.
+
 ## Estrutura
 
 ```
-index.html            página principal
+index.html            painel (login + sistema)
+cadastro.html         página de cadastro do consultório
+js/cadastro.js        funcionamento do cadastro
 css/styles.css        visual (cores da marca em :root)
 js/config.js          nome, conexão com Supabase, origens, procedimentos, etapas
 js/store.js           acesso aos dados (Supabase ou demonstração)
@@ -51,10 +57,11 @@ Não precisa instalar nada nem "compilar": são arquivos estáticos.
    (região: *South America (São Paulo)*).
 2. Vá em **SQL Editor → New query**, cole todo o conteúdo de `supabase/schema.sql` e clique **Run**.
 3. Vá em **Project Settings → API** e copie a **Project URL** e a **anon public key**.
-4. Em **Authentication → Sign In / Providers**, deixe o **Email** ligado. Se quiser que só você crie
-   usuários, desligue **Allow new users to sign up**.
-5. Em **Authentication → URL Configuration**, coloque o endereço do site (passo 3) em **Site URL**
-   (necessário para o "esqueci minha senha").
+4. Em **Authentication → Sign In / Providers**, deixe o **Email** ligado e **Allow new users to sign up**
+   ligado (é o que permite o cadastro pelo site). Deixe **Confirm email** ligado para o dentista confirmar o e-mail.
+5. Em **Authentication → URL Configuration**, coloque o endereço do site (passo 3) em **Site URL** e também
+   em **Redirect URLs** (necessário para a confirmação de e-mail e o "esqueci minha senha").
+6. Opcional: em **Authentication → Emails**, traduza os e-mails de confirmação e de nova senha para o português.
 
 ### 2. Ligar o sistema ao banco
 Edite `js/config.js` e preencha:
@@ -77,6 +84,11 @@ Cada alteração enviada ao GitHub é publicada automaticamente.
 > (confira as regras e preços atuais de cada uma).
 
 ### 4. Cadastrar uma clínica
+
+O jeito mais fácil: envie o link `seu-site/cadastro.html` para o dentista. Ele mesmo cria a conta.
+
+Para cadastrar manualmente (ex.: cliente que já paga, sem teste):
+
 1. **Authentication → Users → Add user → Create new user** com o e-mail e uma senha da cliente
    (marque *Auto Confirm User*).
 2. No **SQL Editor**, use `supabase/nova-clinica.sql` trocando o nome da clínica e o e-mail.
@@ -86,6 +98,14 @@ Cada alteração enviada ao GitHub é publicada automaticamente.
 Para você (agência) enxergar todas as clínicas, rode o último bloco de `nova-clinica.sql` com o seu e-mail.
 
 ---
+
+## Teste grátis e acesso
+- O número de dias fica em `supabase/schema.sql` (`dias_teste`) e em `js/config.js` (`DIAS_TESTE`). Mantenha iguais.
+- Para liberar um consultório depois do pagamento: no Supabase, tabela `clinicas`, mude `status` para `ativa`.
+  Para pausar: `suspensa`.
+- Preencha `WHATSAPP_AGENCIA` em `js/config.js` para o botão "Falar no WhatsApp" aparecer quando o teste acaba.
+- O bloqueio por fim de teste hoje é na tela. Na etapa de cobrança, ele passa a valer também no banco.
+- Antes de divulgar o cadastro, escreva os **termos de uso** e a **política de privacidade** (o cadastro pede o aceite).
 
 ## Próximas etapas
 - **Etapa 3:** leads automáticos do Meta Lead Ads e dos formulários de site (webhook + Make).

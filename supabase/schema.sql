@@ -182,3 +182,52 @@ grant usage on schema public to authenticated;
 grant select on public.clinicas, public.membros to authenticated;
 grant select, insert, update, delete on public.leads to authenticated;
 grant select, insert on public.lead_historico to authenticated;
+
+-- =====================================================================
+--  CADASTRO PELO SITE (cadastro.html)
+--  Quando um dentista se cadastra, o próprio banco cria a clínica dele,
+--  em período de teste, e o liga como "dono". Seguro rodar de novo.
+-- =====================================================================
+alter table public.clinicas add column if not exists responsavel      text;
+alter table public.clinicas add column if not exists cro              text;
+alter table public.clinicas add column if not exists email            text;
+alter table public.clinicas add column if not exists cidade           text;
+alter table public.clinicas add column if not exists uf               text;
+alter table public.clinicas add column if not exists dentistas        text;
+alter table public.clinicas add column if not exists status           text not null default 'ativa';
+alter table public.clinicas add column if not exists teste_ate        date;
+alter table public.clinicas add column if not exists aceite_termos_em timestamptz;
+
+do $$ begin
+  alter table public.clinicas add constraint clinicas_status_check check (status in ('teste', 'ativa', 'suspensa'));
+exception when duplicate_object then null; end $$;
+
+create or replace function public.cadastro_nova_clinica()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare
+  m   jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  cid uuid;
+  dias_teste constant int := 14;   -- mude aqui (e em DIAS_TESTE no js/config.js)
+begin
+  if coalesce(m->>'cadastro', '') <> 'clinica' or coalesce(trim(m->>'clinica_nome'), '') = '' then
+    return new;  -- usuário criado pela agência: não cria clínica
+  end if;
+
+  insert into public.clinicas (nome, whatsapp, responsavel, cro, email, cidade, uf, dentistas,
+                               status, teste_ate, aceite_termos_em)
+  values (left(trim(m->>'clinica_nome'), 120), left(m->>'whatsapp', 30), left(m->>'responsavel', 120),
+          left(m->>'cro', 30), new.email, left(m->>'cidade', 80), left(upper(m->>'uf'), 2), left(m->>'dentistas', 20),
+          'teste', current_date + dias_teste, now())
+  returning id into cid;
+
+  insert into public.membros (clinica_id, user_id, papel) values (cid, new.id, 'dono');
+  return new;
+end;
+$$;
+
+drop trigger if exists cadastro_nova_clinica on auth.users;
+create trigger cadastro_nova_clinica
+  after insert on auth.users
+  for each row execute function public.cadastro_nova_clinica();

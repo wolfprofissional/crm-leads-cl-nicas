@@ -43,7 +43,7 @@ function item(l, modo) {
     ${agendado ? `<span class="ret-hora">${hora(l.data_avaliacao)}${diaDe(l.data_avaliacao) !== hoje() ? `<small>${ddmm(diaDe(l.data_avaliacao))}</small>` : ''}</span>` : ''}
     <button class="ret-info" data-action="abrir" data-id="${esc(l.id)}">
       <strong>${esc(l.nome)}</strong>
-      <span class="ret-linha">${esc(l.procedimento || 'Sem procedimento')} · ${esc(etapaNome(l.etapa))}${l.valor ? ' · orçamento ' + brlCurto(l.valor) : ''}</span>
+      <span class="ret-linha">${esc(l.procedimento || 'Tratamento não informado')} · ${esc(etapaNome(l.etapa))}${l.valor ? ' · orçamento ' + brlCurto(l.valor) : ''}</span>
       <span class="ret-linha muted">${esc(l.origem)} · chegou ${ha(l.criado_em)}</span>
       ${l.observacoes ? `<span class="ret-obs">“${esc(l.observacoes)}”</span>` : ''}
     </button>
@@ -75,7 +75,7 @@ export function render() {
   const resumo = [
     { id: 'atrasados', n: g.atrasados.length, t: 'Atrasados', d: 'passou do dia combinado', cls: 'r-alerta' },
     { id: 'hojeret', n: g.hoje.length, t: 'Retornar hoje', d: 'combinados para hoje', cls: '' },
-    { id: 'novos', n: g.novos.length, t: 'Sem resposta', d: 'contatos novos sem data', cls: '' },
+    { id: 'novos', n: g.novos.length, t: 'Sem resposta', d: 'pacientes novos sem data', cls: '' },
     { id: 'aval', n: g.avalHoje.length, t: 'Avaliações hoje', d: 'confirme pelo WhatsApp', cls: 'r-info' },
   ];
 
@@ -86,7 +86,7 @@ export function render() {
     return `<button class="dia ${f === 'dia:' + k || (f === 'hoje' && k === h) ? 'on' : ''}" data-filtro="${k === h ? 'hoje' : 'dia:' + k}">
       <span class="dia-sem">${k === h ? 'hoje' : semanaCurta(k)}</span>
       <span class="dia-num">${Number(k.slice(8))}</span>
-      <span class="dia-info">${n ? plural(n, 'contato') : '—'}</span>
+      <span class="dia-info">${n ? plural(n, 'paciente') : '—'}</span>
       ${d.aval.length ? `<span class="dia-aval">${plural(d.aval.length, 'avaliação', 'avaliações')}</span>` : ''}
     </button>`;
   }).join('');
@@ -99,11 +99,11 @@ export function render() {
       || `<div class="vazio">Nada marcado para ${diaLongo(k)}.</div>`;
   } else {
     const so = id => f === 'hoje' || f === id;
-    corpo = (so('aval') ? secao('Avaliações de hoje', 'Mande a confirmação pelo WhatsApp e marque quem veio.', g.avalHoje, 'grupo-info', 'agenda') : '')
-      + (so('aval') ? secao('Avaliações que já passaram', 'Ainda estão como “marcada”. A pessoa veio?', g.avalPassadas, 'grupo-alerta', 'agenda') : '')
+    corpo = (so('aval') ? secao('Avaliações de hoje', 'Confirme pelo WhatsApp e, depois da consulta, marque quem veio.', g.avalHoje, 'grupo-info', 'agenda') : '')
+      + (so('aval') ? secao('Avaliações que já passaram', 'Ainda estão como “marcada”. O paciente veio?', g.avalPassadas, 'grupo-alerta', 'agenda') : '')
       + (so('atrasados') ? secao('Atrasados', 'O retorno combinado já passou. Comece por aqui.', g.atrasados, 'grupo-alerta') : '')
       + (so('hojeret') ? secao('Retornar hoje', '', g.hoje, 'grupo-hoje') : '')
-      + (so('novos') ? secao('Contatos novos sem resposta', 'Chegaram e ainda não têm data de retorno. Quanto antes, maior a chance de fechar.', g.novos) : '');
+      + (so('novos') ? secao('Pacientes novos sem resposta', 'Chamaram e ainda não têm data de retorno. Responder rápido aumenta muito a chance de marcar a avaliação.', g.novos) : '');
     if (!corpo) corpo = `<div class="vazio vazio-grande"><span class="vazio-mark">isso<span class="bang">!</span></span>Todos os retornos em dia.</div>`;
   }
 
@@ -111,7 +111,7 @@ export function render() {
     <header class="pagina-head">
       <div>
         <p class="sobre">${diaLongo(h)}</p>
-        <h1>${pend ? `${plural(pend, 'pessoa esperando', 'pessoas esperando')} seu retorno` : 'Tudo em dia por aqui'}</h1>
+        <h1>${pend ? `${plural(pend, 'paciente esperando', 'pacientes esperando')} seu retorno` : 'Tudo em dia por aqui'}</h1>
       </div>
     </header>
 

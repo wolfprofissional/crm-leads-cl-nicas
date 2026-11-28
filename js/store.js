@@ -63,11 +63,31 @@ class SupabaseStore {
   }
   async signOut() { const c = await this.c(); await c.auth.signOut(); }
 
+  // Cadastro de um consultório novo: o banco cria a clínica (ver schema.sql)
+  async signUp({ email, senha, ...dados }) {
+    const c = await this.c();
+    const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+    const { data, error } = await c.auth.signUp({
+      email, password: senha,
+      options: { data: { cadastro: 'clinica', ...dados }, emailRedirectTo: base },
+    });
+    if (error) {
+      const m = error.message || '';
+      if (/registered|already/i.test(m)) throw new Error('Este e-mail já tem cadastro. Entre pelo login.');
+      if (/password/i.test(m)) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
+      if (/rate|security purposes/i.test(m)) throw new Error('Muitas tentativas seguidas. Espere um minuto e tente de novo.');
+      throw new Error('Não foi possível concluir o cadastro. ' + m);
+    }
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
+      throw new Error('Este e-mail já tem cadastro. Entre pelo login.');
+    return { sessao: !!data.session };
+  }
+
   async #q(p) { const { data, error } = await p; if (error) throw new Error(error.message); return data; }
 
   async listClinicas() {
     const c = await this.c();
-    return this.#q(c.from('clinicas').select('id, nome, whatsapp').eq('ativa', true).order('nome'));
+    return this.#q(c.from('clinicas').select('id, nome, whatsapp, status, teste_ate').eq('ativa', true).order('nome'));
   }
   async listLeads(clinicaId) {
     const c = await this.c();
@@ -101,7 +121,7 @@ class SupabaseStore {
 // ---------------------------------------------------------------------
 //  DEMONSTRAÇÃO (dados de exemplo salvos no navegador)
 // ---------------------------------------------------------------------
-const DEMO_KEY = 'isso-crm-demo-v3';
+const DEMO_KEY = 'isso-crm-demo-v4';
 
 class DemoStore {
   demo = true;
@@ -119,6 +139,7 @@ class DemoStore {
 
   async getSession() { return { demo: true }; }
   async signOut() {}
+  async signUp() { await new Promise(r => setTimeout(r, 700)); return { sessao: false, demo: true }; }
   async listClinicas() { return structuredClone(this.db.clinicas); }
   async listLeads(cid) {
     return structuredClone(this.db.leads.filter(l => l.clinica_id === cid)
@@ -168,7 +189,7 @@ function gerarDemo() {
   let s = 20261128;
   const r = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
   const pick = a => a[Math.floor(r() * a.length)];
-  const clinica = { id: 'demo-clinica', nome: 'Clínica Sorriso & Pele', whatsapp: '31999990000' };
+  const clinica = { id: 'demo-clinica', nome: 'Odonto Sorriso', whatsapp: '31999990000', status: 'ativa' };
 
   const nomes = ['Ana', 'Juliana', 'Mariana', 'Fernanda', 'Camila', 'Patrícia', 'Bruna', 'Letícia', 'Aline', 'Carla',
     'Renata', 'Vanessa', 'Beatriz', 'Larissa', 'Gabriela', 'Tatiane', 'Débora', 'Priscila', 'Rafaela', 'Natália',
@@ -178,17 +199,20 @@ function gerarDemo() {
   const sobren = ['Ribeiro', 'Costa', 'Alves', 'Lima', 'Rocha', 'Souza', 'Martins', 'Gomes', 'Ferreira', 'Mendes',
     'Dias', 'Cardoso', 'Nunes', 'Teixeira', 'Pinto', 'Barros', 'Moreira', 'Araújo', 'Castro', 'Freitas', 'Oliveira',
     'Santos', 'Carvalho', 'Azevedo', 'Melo', 'Lopes', 'Vieira', 'Campos', 'Batista', 'Monteiro', 'Fonseca', 'Ramos'];
-  const precos = { 'Lente de contato dental': 12000, 'Clareamento': 900, 'Implante': 4500, 'Alinhadores': 7000,
-    'Avaliação odontológica': 250, 'Harmonização facial': 5500, 'Botox': 1200, 'Preenchimento labial': 1600,
-    'Bioestimulador': 2500, 'Limpeza de pele': 250, 'Depilação a laser': 1800 };
-  const procPeso = ['Lente de contato dental', 'Lente de contato dental', 'Clareamento', 'Clareamento', 'Implante',
-    'Alinhadores', 'Avaliação odontológica', 'Harmonização facial', 'Harmonização facial', 'Botox', 'Botox',
-    'Preenchimento labial', 'Bioestimulador', 'Limpeza de pele', 'Limpeza de pele', 'Depilação a laser'];
+  const precos = { 'Lentes de contato dental': 14000, 'Facetas em resina': 4500, 'Clareamento': 900, 'Implante': 3800,
+    'Protocolo (prótese sobre implante)': 28000, 'Prótese': 3500, 'Alinhadores invisíveis': 9000, 'Aparelho ortodôntico': 3200,
+    'Canal (endodontia)': 1100, 'Limpeza e profilaxia': 250, 'Restauração': 280, 'Extração de siso': 600,
+    'Harmonização orofacial': 2500, 'Avaliação geral': 200 };
+  const procPeso = ['Lentes de contato dental', 'Lentes de contato dental', 'Lentes de contato dental', 'Facetas em resina',
+    'Clareamento', 'Clareamento', 'Clareamento', 'Implante', 'Implante', 'Protocolo (prótese sobre implante)',
+    'Prótese', 'Alinhadores invisíveis', 'Alinhadores invisíveis', 'Aparelho ortodôntico', 'Canal (endodontia)',
+    'Limpeza e profilaxia', 'Limpeza e profilaxia', 'Restauração', 'Extração de siso', 'Harmonização orofacial', 'Avaliação geral'];
   const origensPeso = ['WhatsApp pelo Instagram', 'WhatsApp pelo Instagram', 'WhatsApp pelo Instagram', 'WhatsApp pelo Instagram',
     'WhatsApp pelo site', 'WhatsApp pelo site', 'WhatsApp pelo site', 'Direct do Instagram', 'Direct do Instagram',
     'Anúncio', 'Anúncio', 'Google', 'Indicação', 'Indicação'];
-  const notas = ['Pediu valores por WhatsApp.', 'Quer parcelar no cartão.', 'Prefere horário após as 18h.',
-    'Viu o antes e depois no Instagram.', 'Vai conversar com o marido.', 'Já fez clareamento antes.', 'Indicação da Paula.'];
+  const notas = ['Pediu valor das lentes pelo WhatsApp.', 'Quer parcelar no cartão.', 'Prefere horário após as 18h.',
+    'Viu o antes e depois no Instagram.', 'Tem medo de dentista, ir com calma.', 'Perguntou se aceita convênio.',
+    'Indicação de outra paciente.', 'Sente dor no dente do siso.'];
 
   const DIA = 86400000, agora = Date.now();
   const h0 = new Date(); h0.setHours(0, 0, 0, 0);
@@ -229,7 +253,7 @@ function gerarDemo() {
         telefone: `(31) 9${8000 + Math.floor(r() * 1999)}-${1000 + Math.floor(r() * 8999)}`,
         procedimento: proc, origem: pick(origensPeso), etapa,
         valor: (etapa === 'fechou' || (etapa === 'compareceu' && r() < 0.7)) ? Math.round(precos[proc] * (0.8 + r() * 0.5) / 50) * 50 : null,
-        motivo_perda: etapa === 'perdido' ? pick(['Preço', 'Preço', 'Não respondeu', 'Não respondeu', 'Não respondeu', 'Fechou com outra clínica', 'Sem interesse no momento']) : null,
+        motivo_perda: etapa === 'perdido' ? pick(['Preço', 'Preço', 'Não respondeu', 'Não respondeu', 'Não respondeu', 'Vai pensar / sem urgência', 'Vai pensar / sem urgência', 'Fechou com outro dentista', 'Medo ou insegurança', 'Queria convênio']) : null,
         proximo_retorno: retorno,
         data_avaliacao: avaliacao ? new Date(avaliacao).toISOString() : null,
         observacoes: r() < 0.35 ? pick(notas) : null,
