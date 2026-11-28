@@ -1,7 +1,7 @@
 -- =====================================================================
---  Lumi Leads — banco de dados (Supabase / PostgreSQL)
+--  Isso! CRM — banco de dados (Supabase / PostgreSQL)
 --  Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
---  Pode rodar uma única vez em um projeto novo.
+--  Pode ser rodado de novo sem problema (atualiza o que faltar).
 -- =====================================================================
 
 create extension if not exists pgcrypto;
@@ -32,9 +32,9 @@ create table if not exists public.membros (
 );
 
 -- ---------------------------------------------------------------------
--- Leads
+-- Pacientes (contatos que chegam e viram tratamento)
 -- ---------------------------------------------------------------------
-create table if not exists public.leads (
+create table if not exists public.pacientes (
   id              uuid primary key default gen_random_uuid(),
   clinica_id      uuid not null references public.clinicas(id) on delete cascade,
   nome            text not null,
@@ -53,16 +53,16 @@ create table if not exists public.leads (
   fechado_em      timestamptz
 );
 
-create index if not exists leads_clinica_etapa_idx   on public.leads (clinica_id, etapa);
-create index if not exists leads_clinica_retorno_idx on public.leads (clinica_id, proximo_retorno);
-create index if not exists leads_clinica_criado_idx  on public.leads (clinica_id, criado_em desc);
+create index if not exists pacientes_clinica_etapa_idx   on public.pacientes (clinica_id, etapa);
+create index if not exists pacientes_clinica_retorno_idx on public.pacientes (clinica_id, proximo_retorno);
+create index if not exists pacientes_clinica_criado_idx  on public.pacientes (clinica_id, criado_em desc);
 
 -- ---------------------------------------------------------------------
 -- Histórico do lead (anotações e mudanças de etapa)
 -- ---------------------------------------------------------------------
 create table if not exists public.lead_historico (
   id         uuid primary key default gen_random_uuid(),
-  lead_id    uuid not null references public.leads(id) on delete cascade,
+  lead_id    uuid not null references public.pacientes(id) on delete cascade,
   clinica_id uuid not null references public.clinicas(id) on delete cascade,
   tipo       text not null default 'nota' check (tipo in ('nota', 'etapa')),
   texto      text not null,
@@ -108,9 +108,9 @@ begin
 end;
 $$;
 
-drop trigger if exists leads_antes_salvar on public.leads;
+drop trigger if exists leads_antes_salvar on public.pacientes;
 create trigger leads_antes_salvar
-  before insert or update on public.leads
+  before insert or update on public.pacientes
   for each row execute function public.leads_antes_salvar();
 
 -- Registra no histórico quando o lead é criado ou muda de etapa
@@ -130,9 +130,9 @@ begin
 end;
 $$;
 
-drop trigger if exists leads_registra_etapa on public.leads;
+drop trigger if exists leads_registra_etapa on public.pacientes;
 create trigger leads_registra_etapa
-  after insert or update on public.leads
+  after insert or update on public.pacientes
   for each row execute function public.leads_registra_etapa();
 
 -- ---------------------------------------------------------------------
@@ -140,7 +140,7 @@ create trigger leads_registra_etapa
 -- ---------------------------------------------------------------------
 alter table public.clinicas       enable row level security;
 alter table public.membros        enable row level security;
-alter table public.leads          enable row level security;
+alter table public.pacientes          enable row level security;
 alter table public.lead_historico enable row level security;
 
 drop policy if exists "ver minhas clinicas" on public.clinicas;
@@ -151,22 +151,22 @@ drop policy if exists "ver meus vinculos" on public.membros;
 create policy "ver meus vinculos" on public.membros
   for select to authenticated using (user_id = auth.uid());
 
-drop policy if exists "leads: ver" on public.leads;
-create policy "leads: ver" on public.leads
+drop policy if exists "leads: ver" on public.pacientes;
+create policy "leads: ver" on public.pacientes
   for select to authenticated using (public.sou_membro(clinica_id));
 
-drop policy if exists "leads: criar" on public.leads;
-create policy "leads: criar" on public.leads
+drop policy if exists "leads: criar" on public.pacientes;
+create policy "leads: criar" on public.pacientes
   for insert to authenticated with check (public.sou_membro(clinica_id));
 
-drop policy if exists "leads: editar" on public.leads;
-create policy "leads: editar" on public.leads
+drop policy if exists "leads: editar" on public.pacientes;
+create policy "leads: editar" on public.pacientes
   for update to authenticated
   using (public.sou_membro(clinica_id))
   with check (public.sou_membro(clinica_id));
 
-drop policy if exists "leads: excluir" on public.leads;
-create policy "leads: excluir" on public.leads
+drop policy if exists "leads: excluir" on public.pacientes;
+create policy "leads: excluir" on public.pacientes
   for delete to authenticated using (public.sou_membro(clinica_id));
 
 drop policy if exists "historico: ver" on public.lead_historico;
@@ -180,7 +180,7 @@ create policy "historico: anotar" on public.lead_historico
 
 grant usage on schema public to authenticated;
 grant select on public.clinicas, public.membros to authenticated;
-grant select, insert, update, delete on public.leads to authenticated;
+grant select, insert, update, delete on public.pacientes to authenticated;
 grant select, insert on public.lead_historico to authenticated;
 
 -- =====================================================================

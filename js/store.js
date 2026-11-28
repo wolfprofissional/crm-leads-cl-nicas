@@ -96,21 +96,21 @@ class SupabaseStore {
   }
   async listLeads(clinicaId) {
     const c = await this.c();
-    return this.#q(c.from('leads').select('*').eq('clinica_id', clinicaId)
+    return this.#q(c.from('pacientes').select('*').eq('clinica_id', clinicaId)
       .order('criado_em', { ascending: false }).limit(5000));
   }
   async createLead(dados) {
     const c = await this.c();
-    return this.#q(c.from('leads').insert(limpar(dados)).select().single());
+    return this.#q(c.from('pacientes').insert(limpar(dados)).select().single());
   }
   async updateLead(id, patch) {
     const c = await this.c();
     const p = limpar(patch); delete p.clinica_id;
-    return this.#q(c.from('leads').update(p).eq('id', id).select().single());
+    return this.#q(c.from('pacientes').update(p).eq('id', id).select().single());
   }
   async deleteLead(id) {
     const c = await this.c();
-    await this.#q(c.from('leads').delete().eq('id', id));
+    await this.#q(c.from('pacientes').delete().eq('id', id));
   }
   async listHistorico(leadId) {
     const c = await this.c();
