@@ -9,8 +9,8 @@ export const CONFIG = {
   // Conexão com o Supabase (Project Settings > API).
   // Vazio = MODO DEMONSTRAÇÃO, com dados de exemplo salvos só no navegador.
   // A "anon key" é pública por natureza: quem protege os dados é o banco (RLS).
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://okyiixvdizsfufcrzwkn.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_2WbHDMivBA3TZhPSfexJ2Q_8eMTK61D',
 
   // Mensagens prontas do botão de WhatsApp
   WHATSAPP_MSG: 'Olá, {nome}! Tudo bem? Aqui é da {clinica} 😊 Vi sua mensagem e já vou te ajudar.',
