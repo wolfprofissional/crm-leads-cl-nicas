@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141416">
-  <title>Cadastro · Isso! CRM</title>
+  <title>Entrar ou cadastrar · Isso! CRM</title>
   <meta name="description" content="Cadastre seu consultório no Isso! CRM: o CRM do consultório odontológico.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Ctext x='32' y='47' font-family='Georgia,serif' font-size='44' font-weight='600' text-anchor='middle' fill='%23E8604F'%3E!%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +30,12 @@
 
     <section class="cad-form">
       <div class="cad-card" id="cad-card">
+        <div class="abas-cad" role="tablist" aria-label="Acesso">
+          <button type="button" role="tab" id="tab-criar" data-aba-cad="criar" aria-selected="true" aria-controls="painel-criar">Criar conta</button>
+          <button type="button" role="tab" id="tab-entrar" data-aba-cad="entrar" aria-selected="false" aria-controls="painel-entrar">Entrar</button>
+        </div>
+
+        <div id="painel-criar" role="tabpanel" aria-labelledby="tab-criar" class="painel-cad">
         <ol class="passos" aria-label="Etapas do cadastro">
           <li class="on" data-passo-ind="1"><span>1</span>Consultório</li>
           <li data-passo-ind="2"><span>2</span>Acesso</li>
@@ -73,7 +79,20 @@
 
         <div class="passo cad-ok" data-passo="3" hidden></div>
 
-        <p class="cad-login">Já tem conta? <a href="index.html">Entrar</a></p>
+        <p class="cad-login">Já tem conta? <button type="button" class="link" data-aba-cad="entrar">Entrar</button></p>
+        </div>
+
+        <div id="painel-entrar" role="tabpanel" aria-labelledby="tab-entrar" class="painel-cad" hidden>
+          <form id="f-entrar" class="passo" novalidate>
+            <div class="leg"><span class="sobre">Bem-vindo(a) de volta</span><h1 class="leg-h">Entre no seu consultório</h1></div>
+            <label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@consultorio.com.br"></label>
+            <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+            <p class="erro" id="erro-entrar" hidden></p>
+            <button type="submit" class="btn btn-primary btn-lg btn-bloco">Entrar</button>
+            <button type="button" class="link link-centro" id="esqueci">Esqueci minha senha</button>
+          </form>
+          <p class="cad-login">Ainda não tem conta? <button type="button" class="link" data-aba-cad="criar">Cadastre seu consultório</button></p>
+        </div>
       </div>
     </section>
   </main>

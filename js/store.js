@@ -45,7 +45,12 @@ class SupabaseStore {
   async signIn(email, senha) {
     const c = await this.c();
     const { error } = await c.auth.signInWithPassword({ email, password: senha });
-    if (error) throw new Error(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message);
+    if (error) {
+      const m = error.message || '';
+      if (/invalid login/i.test(m)) throw new Error('E-mail ou senha incorretos.');
+      if (/not confirmed/i.test(m)) throw new Error('Confirme seu e-mail antes de entrar. Procure o link que enviamos (veja também o spam).');
+      throw new Error(m);
+    }
   }
   async resetPassword(email) {
     const c = await this.c();
@@ -121,7 +126,7 @@ class SupabaseStore {
 // ---------------------------------------------------------------------
 //  DEMONSTRAÇÃO (dados de exemplo salvos no navegador)
 // ---------------------------------------------------------------------
-const DEMO_KEY = 'isso-crm-demo-v4';
+const DEMO_KEY = 'isso-crm-demo-v5';
 
 class DemoStore {
   demo = true;
@@ -137,22 +142,40 @@ class DemoStore {
   #salvar() { lsSet(DEMO_KEY, JSON.stringify(this.#db)); }
   reset() { lsDel(DEMO_KEY); this.#db = null; }
 
+  get logado() { return !!this.db.sessao; }
   async getSession() { return { demo: true }; }
-  async signOut() {}
+  async signOut() { this.db.sessao = null; this.#salvar(); }
+  async resetPassword() { throw new Error('Na demonstração não enviamos e-mails. Com o sistema no ar, chega um link para criar uma nova senha.'); }
+
   // Na demonstração, o cadastro cria um consultório só deste navegador, vazio e com o nome informado
   async signUp(d) {
     await new Promise(r => setTimeout(r, 500));
+    const db = this.db;
+    db.contas = db.contas || [];
+    if (db.contas.some(c => c.email === d.email)) throw new Error('Este e-mail já tem cadastro. Use a aba Entrar.');
     const fim = new Date(); fim.setDate(fim.getDate() + (CONFIG.DIAS_TESTE || 14));
     const z = n => String(n).padStart(2, '0');
     const clinica = { id: novoId(), nome: d.clinica_nome, whatsapp: d.whatsapp, status: 'teste',
       teste_ate: `${fim.getFullYear()}-${z(fim.getMonth() + 1)}-${z(fim.getDate())}` };
-    this.db.clinicas = [clinica];
+    db.clinicas.push(clinica);
+    db.contas.push({ email: d.email, senha: d.senha, clinica_id: clinica.id, nome: d.responsavel });
+    db.sessao = clinica.id;
     this.#salvar();
     lsSet('isso-clinica', clinica.id);
     lsSet('isso-view', 'funil');
     return { sessao: true, demo: true };
   }
-  async listClinicas() { return structuredClone(this.db.clinicas); }
+  async signIn(email, senha) {
+    await new Promise(r => setTimeout(r, 400));
+    const conta = (this.db.contas || []).find(c => c.email === email.trim().toLowerCase());
+    if (!conta || conta.senha !== senha) throw new Error('E-mail ou senha incorretos.');
+    this.db.sessao = conta.clinica_id; this.#salvar();
+    lsSet('isso-clinica', conta.clinica_id);
+  }
+  async listClinicas() {
+    const id = this.db.sessao || 'demo-clinica';
+    return structuredClone(this.db.clinicas.filter(c => c.id === id));
+  }
   async listLeads(cid) {
     return structuredClone(this.db.leads.filter(l => l.clinica_id === cid)
       .sort((a, b) => b.criado_em.localeCompare(a.criado_em)));

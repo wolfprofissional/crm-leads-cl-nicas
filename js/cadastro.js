@@ -25,8 +25,49 @@ function init() {
     irPara(alvo);
   }));
   form.addEventListener('submit', enviar);
+  $$('[data-aba-cad]').forEach(b => b.addEventListener('click', () => trocarAba(b.dataset.abaCad)));
+  window.addEventListener('hashchange', () => trocarAba(location.hash === '#entrar' ? 'entrar' : 'criar', false));
+  $('#f-entrar').addEventListener('submit', entrar);
+  $('#esqueci').addEventListener('click', esqueci);
   createStore().then(s => { store = s; });
-  setTimeout(() => form.clinica_nome.focus(), 50);
+  trocarAba(location.hash === '#entrar' ? 'entrar' : 'criar', false);
+}
+
+function trocarAba(aba, mudarHash = true) {
+  const entrarAba = aba === 'entrar';
+  $('#painel-entrar').hidden = !entrarAba;
+  $('#painel-criar').hidden = entrarAba;
+  $('#tab-entrar').setAttribute('aria-selected', entrarAba);
+  $('#tab-criar').setAttribute('aria-selected', !entrarAba);
+  if (mudarHash) history.replaceState(null, '', entrarAba ? '#entrar' : location.pathname);
+  setTimeout(() => (entrarAba ? $('#f-entrar').email : form.clinica_nome).focus(), 30);
+}
+
+async function entrar(e) {
+  e.preventDefault();
+  const f = e.target, p = $('#erro-entrar'), btn = f.querySelector('[type=submit]');
+  const email = f.email.value.trim().toLowerCase(), senha = f.senha.value;
+  p.hidden = true;
+  if (!email || !senha) { p.textContent = 'Preencha e-mail e senha.'; p.hidden = false; return; }
+  btn.disabled = true; btn.textContent = 'Entrando…';
+  try {
+    if (!store) store = await createStore();
+    await store.signIn(email, senha);
+    location.href = 'index.html';
+  } catch (err) {
+    p.textContent = err.message; p.hidden = false;
+    btn.disabled = false; btn.textContent = 'Entrar';
+  }
+}
+
+async function esqueci() {
+  const email = $('#f-entrar').email.value.trim();
+  if (!email) { toast('Digite seu e-mail primeiro.', 'erro'); $('#f-entrar').email.focus(); return; }
+  try {
+    if (!store) store = await createStore();
+    await store.resetPassword(email);
+    toast('Enviamos um link para criar uma nova senha.');
+  } catch (err) { toast(err.message, 'erro'); }
 }
 
 function mascaraTel(v) {
@@ -95,6 +136,7 @@ async function enviar(e) {
   try {
     if (!store) store = await createStore();
     const r = await store.signUp(dados);
+    $('.abas-cad').hidden = true;
     sucesso(dados, r);
   } catch (err) {
     erro(2, err.message);

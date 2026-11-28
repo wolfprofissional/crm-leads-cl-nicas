@@ -549,3 +549,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .cad-lead { font-size: 16px; }
   .selo-teste { display: none; }
 }
+
+.abas-cad { display: grid; grid-template-columns: 1fr 1fr; background: var(--pedra-3); border-radius: 999px; padding: 4px; gap: 4px; }
+.abas-cad button { font: inherit; font-size: 15px; font-weight: 700; border: 0; background: transparent; color: var(--tinta-2); min-height: 44px; border-radius: 999px; cursor: pointer; }
+.abas-cad button[aria-selected="true"] { background: var(--grafite); color: var(--marfim); }
+.abas-cad button:focus-visible { outline: 2px solid var(--vermelho); outline-offset: 2px; }
+.painel-cad { display: flex; flex-direction: column; gap: 22px; }
+.painel-cad[hidden] { display: none; }
+.leg { font-family: var(--titulo); font-size: clamp(26px, 3vw, 32px); font-weight: 500; letter-spacing: -.01em; line-height: 1.1; display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+.leg .sobre { font-family: var(--texto); font-size: 13.5px; margin: 0; }
+.link-centro { align-self: center; font-size: 14px; color: var(--tinta-2); }
+.cad-login .link { color: var(--tinta); font-weight: 700; font-size: inherit; }
+.leg-h { font: inherit; letter-spacing: inherit; }

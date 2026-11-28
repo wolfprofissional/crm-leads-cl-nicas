@@ -18,7 +18,7 @@ const ABAS = [
 
 // ---------- inicialização e login ----------
 async function boot() {
-  if (location.hash === '#cadastro') { location.replace('cadastro.html'); return; }
+  if (location.hash === '#cadastro' || location.hash === '#entrar') { location.replace('cadastro.html' + location.hash.replace('#cadastro', '')); return; }
   document.title = CONFIG.APP_NAME;
   state.store = await createStore();
   if (state.store.demo) return entrar();
@@ -98,7 +98,7 @@ async function entrar() {
   await carregarLeads();
 }
 
-async function sair() { await state.store.signOut(); location.reload(); }
+async function sair() { await state.store.signOut(); if (state.store.demo) location.href = 'cadastro.html#entrar'; else location.reload(); }
 
 function situacao() {
   const c = clinicaAtual() || {};
@@ -143,7 +143,7 @@ function renderShell() {
       </nav>
       <div class="topo-dir">
         <button class="btn btn-claro" data-action="novo">${ICON.plus}<span>Novo paciente</span></button>
-        ${demo ? '' : '<button class="btn btn-ghost-escuro" id="sair">Sair</button>'}
+        ${demo && !state.store.logado ? '<a class="btn btn-ghost-escuro" href="cadastro.html#entrar">Entrar</a>' : '<button class="btn btn-ghost-escuro" id="sair">Sair</button>'}
       </div>
     </header>
     <main id="view"></main>
