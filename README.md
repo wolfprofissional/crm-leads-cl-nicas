@@ -1,5 +1,9 @@
 # Isso! CRM — o CRM do consultório odontológico
 
+**No ar (testes):** https://wolfprofissional.github.io/crm-leads-cl-nicas/ · cadastro: https://wolfprofissional.github.io/crm-leads-cl-nicas/cadastro.html
+
+Banco: projeto Supabase **Isso! CRM** (`okyiixvdizsfufcrzwkn`). Tabelas: `clinicas`, `membros`, `pacientes`, `lead_historico`.
+
 Sistema simples para clínicas de estética e odontologia controlarem seus leads:
 funil em colunas, ficha do lead com WhatsApp, lembretes de retorno e painel de resultados.
 Cada clínica entra com seu próprio login e vê **somente os próprios leads**.
