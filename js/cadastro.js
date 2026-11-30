@@ -10,6 +10,8 @@ const DENTISTAS = ['Só eu', '2 a 3', '4 a 6', '7 ou mais'];
 const TIPOS = { dentista: 'odonto', odonto: 'odonto', medico: 'medicina', medicina: 'medicina', estetica: 'estetica', esteticista: 'estetica', vet: 'veterinaria', veterinario: 'veterinaria', veterinaria: 'veterinaria' };
 const EX_NOME = { odonto: 'Ex.: Odonto Sorriso', medicina: 'Ex.: Clínica Dr. Silva', estetica: 'Ex.: Studio Bella Estética', veterinaria: 'Ex.: Clínica Vet Amigo Fiel' };
 let perfil = 'odonto';
+const tokenConvite = new URLSearchParams(location.search).get('convite');
+let convite = null;
 
 const form = $('#f-cadastro');
 let store;
@@ -38,8 +40,55 @@ function init() {
   window.addEventListener('hashchange', () => trocarAba(location.hash === '#entrar' ? 'entrar' : 'criar', false));
   $('#f-entrar').addEventListener('submit', entrar);
   $('#esqueci').addEventListener('click', esqueci);
-  createStore().then(s => { store = s; });
+  createStore().then(s => { store = s; if (tokenConvite) modoConvite(); });
   trocarAba(location.hash === '#entrar' ? 'entrar' : 'criar', false);
+}
+
+// ---------- entrada por convite da equipe ----------
+async function modoConvite() {
+  const painel = $('#painel-criar');
+  painel.innerHTML = '<div class="carregando">Abrindo convite…</div>';
+  try { convite = await store.verConvite(tokenConvite); } catch { convite = null; }
+  if (!convite || !convite.valido) {
+    painel.innerHTML = `<div class="cad-ok"><span class="ok-mark">isso<span class="bang">!</span></span>
+      <h2>Convite indisponível</h2><p>Este convite não existe, foi cancelado ou já foi usado. Peça um novo para quem te convidou, ou entre se você já tem conta.</p></div>`;
+    return;
+  }
+  escolherPerfil(convite.especialidade);
+  $('#tab-criar').textContent = 'Aceitar convite';
+  $('#f-entrar').email.value = convite.email;
+  painel.innerHTML = `
+    <div class="convite-cab">
+      <span class="sobre">Convite para a equipe</span>
+      <h2>Você foi convidado(a) para acessar a conta de <b>${esc(convite.clinica)}</b>.</h2>
+      <p class="muted">Crie sua senha para entrar. Se você já usa o ${esc(CONFIG.APP_NAME)} com este e-mail, use a aba Entrar.</p>
+    </div>
+    <form id="f-conv" class="stack" novalidate>
+      <label>E-mail<input name="email" type="email" value="${esc(convite.email)}" readonly></label>
+      <label>Crie uma senha *<input name="senha" type="password" minlength="8" autocomplete="new-password" placeholder="Pelo menos 8 caracteres"></label>
+      <label>Repita a senha *<input name="senha2" type="password" autocomplete="new-password"></label>
+      <label class="aceite"><input type="checkbox" name="aceite"><span>Li e aceito os termos de uso e a política de privacidade do ${esc(CONFIG.APP_NAME)}.</span></label>
+      <p class="erro" id="erro-conv" hidden></p>
+      <button class="btn btn-primary btn-lg btn-bloco" type="submit">Entrar na equipe</button>
+    </form>`;
+  $('#f-conv').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, p = $('#erro-conv'), btn = f.querySelector('[type=submit]');
+    const falha = m => { p.textContent = m; p.hidden = false; };
+    p.hidden = true;
+    if (f.senha.value.length < 8) return falha('A senha precisa ter pelo menos 8 caracteres.');
+    if (f.senha.value !== f.senha2.value) return falha('As senhas não são iguais.');
+    if (!f.aceite.checked) return falha('Para continuar, aceite os termos de uso.');
+    btn.disabled = true; btn.textContent = 'Entrando…';
+    try {
+      const r = await store.signUp({ email: convite.email, senha: f.senha.value, convite: tokenConvite });
+      if (r.sessao) { toast('Bem-vindo(a) à equipe!'); setTimeout(() => { location.href = 'index.html'; }, 900); return; }
+      painel.innerHTML = `<div class="cad-ok"><span class="ok-mark">isso<span class="bang">!</span></span>
+        <h2>Falta só confirmar seu e-mail.</h2>
+        <p>Enviamos um link para <b>${esc(convite.email)}</b>. Depois de confirmar, é só entrar: você já vai ver os dados de <b>${esc(convite.clinica)}</b>.</p>
+        <a class="btn btn-lg btn-bloco" href="cadastro.html#entrar">Ir para o login</a></div>`;
+    } catch (err) { falha(err.message); btn.disabled = false; btn.textContent = 'Entrar na equipe'; }
+  });
 }
 
 function trocarAba(aba, mudarHash = true) {
@@ -62,6 +111,12 @@ async function entrar(e) {
   try {
     if (!store) store = await createStore();
     await store.signIn(email, senha);
+    if (tokenConvite) {
+      try { await store.aceitarConvite(tokenConvite); }
+      catch (err2) {
+        if (!/já utilizado/i.test(err2.message)) { p.textContent = err2.message; p.hidden = false; btn.disabled = false; btn.textContent = 'Entrar'; return; }
+      }
+    }
     location.href = 'index.html';
   } catch (err) {
     p.textContent = err.message; p.hidden = false;
@@ -82,14 +137,15 @@ async function esqueci() {
 function escolherPerfil(id) {
   perfil = id;
   const p = aplicarPerfil(id);
-  const radio = form.querySelector(`input[name=especialidade][value="${id}"]`);
+  const radio = form?.querySelector?.(`input[name=especialidade][value="${id}"]`);
   if (radio) radio.checked = true;
-  $('#m-titulo').textContent = p.slogan + '.';
-  $('#m-pitch').textContent = p.pitch;
-  $('#m-registro').textContent = p.registro;
-  $('#m-registro-ex').placeholder = p.registroEx;
-  $('#m-ex-nome').placeholder = EX_NOME[id];
-  form.responsavel.placeholder = id === 'estetica' ? 'Nome e sobrenome' : 'Dr(a). Nome Sobrenome';
+  const set = (sel, prop, v) => { const el = $(sel); if (el) el[prop] = v; };
+  set('#m-titulo', 'textContent', p.slogan + '.');
+  set('#m-pitch', 'textContent', p.pitch);
+  set('#m-registro', 'textContent', p.registro);
+  set('#m-registro-ex', 'placeholder', p.registroEx);
+  set('#m-ex-nome', 'placeholder', EX_NOME[id]);
+  if (form.responsavel) form.responsavel.placeholder = id === 'estetica' ? 'Nome e sobrenome' : 'Dr(a). Nome Sobrenome';
   $$('[data-t]').forEach(el => { el.textContent = T[el.dataset.t]; });
   $$('[data-p]').forEach(el => { el.textContent = p[el.dataset.p]; });
   document.title = 'Cadastro · ' + CONFIG.APP_NAME + ' ' + p.area;

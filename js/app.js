@@ -8,6 +8,7 @@ import { $, $$, esc, hoje, somarDias, diasEntre, ddmm, dataHora, toLocalInput, e
 import * as Funil from './funil.js';
 import * as Retornos from './retornos.js';
 import * as Resultados from './resultados.js';
+import { abrirEquipe } from './equipe.js';
 
 const VIEWS = { funil: Funil, retornos: Retornos, resultados: Resultados };
 const ABAS = [
@@ -113,8 +114,6 @@ function situacao() {
 
 async function carregarLeads() {
   const s = situacao();
-  const selo = $('#selo');
-  if (selo) selo.innerHTML = s.resta != null ? `<span class="selo-teste ${s.resta <= 3 ? 'acabando' : ''}">Teste grátis · ${s.resta === 0 ? 'último dia' : s.resta === 1 ? 'falta 1 dia' : `faltam ${s.resta} dias`}</span>` : '';
   if (s.bloqueada) {
     const wa = CONFIG.WHATSAPP_AGENCIA ? `https://wa.me/${CONFIG.WHATSAPP_AGENCIA}?text=${encodeURIComponent('Olá! Quero continuar usando o Isso! CRM no ' + (clinicaAtual()?.nome || 'minha clínica') + '.')}` : null;
     $('#view').innerHTML = `<div class="vazio vazio-grande"><span class="vazio-mark">isso<span class="bang">!</span></span>
@@ -138,11 +137,12 @@ function renderShell() {
 
   document.body.innerHTML = `
     <header class="topo">
-      <div class="topo-esq">${logo()}${seletor}<span class="selo-perfil">${esc(PERFIL.selo)}</span><span id="selo"></span></div>
+      <div class="topo-esq">${logo()}${seletor}<span class="selo-perfil">${esc(PERFIL.selo)}</span></div>
       <nav class="abas" role="tablist">${ABAS.map(a =>
         `<button role="tab" data-aba="${a.id}" aria-selected="${state.view === a.id}">${a.icon}<span>${a.nome}</span><b class="aba-badge" data-badge="${a.id}"></b></button>`).join('')}
       </nav>
       <div class="topo-dir">
+        <button class="btn btn-ghost-escuro btn-equipe" data-action="equipe" title="Equipe">${ICON.equipe}<span>Equipe</span></button>
         <button class="btn btn-claro" data-action="novo">${ICON.plus}<span>${T.Novo}</span></button>
         ${demo && !state.store.logado ? '<a class="btn btn-ghost-escuro" href="cadastro.html#entrar">Entrar</a>' : '<button class="btn btn-ghost-escuro" id="sair">Sair</button>'}
       </div>
@@ -170,6 +170,7 @@ function renderShell() {
     const id = a.dataset.id, lead = state.leads.find(l => l.id === id);
     switch (a.dataset.action) {
       case 'novo': abrirLead(null); break;
+      case 'equipe': abrirEquipe(mostrarGaveta); break;
       case 'abrir': if (lead) abrirLead(lead); break;
       case 'fechar': fecharDrawer(); break;
       case 'adiar': if (lead) adiar(lead, Number(a.dataset.dias)); break;
@@ -418,6 +419,12 @@ async function enviarLead(form, lead) {
     }
     fecharDrawer(); renderView();
   } catch (e) { falha('Erro ao salvar: ' + e.message); btn.disabled = false; }
+}
+
+function mostrarGaveta() {
+  const w = $('#drawer-wrap');
+  w.hidden = false;
+  requestAnimationFrame(() => w.classList.add('aberto'));
 }
 
 function fecharDrawer() {

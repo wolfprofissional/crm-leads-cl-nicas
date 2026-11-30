@@ -72,9 +72,10 @@ class SupabaseStore {
   async signUp({ email, senha, ...dados }) {
     const c = await this.c();
     const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+    const meta = dados.convite ? { convite: dados.convite } : { cadastro: 'clinica', ...dados };
     const { data, error } = await c.auth.signUp({
       email, password: senha,
-      options: { data: { cadastro: 'clinica', ...dados }, emailRedirectTo: base },
+      options: { data: meta, emailRedirectTo: base },
     });
     if (error) {
       const m = error.message || '';
@@ -89,6 +90,22 @@ class SupabaseStore {
   }
 
   async #q(p) { const { data, error } = await p; if (error) throw new Error(error.message); return data; }
+
+  // ---------- equipe ----------
+  async meuUsuario() { const c = await this.c(); const { data } = await c.auth.getUser(); return data.user ? { id: data.user.id, email: data.user.email } : null; }
+  async listEquipe(cid) { const c = await this.c(); return this.#q(c.rpc('equipe_da_clinica', { cid })); }
+  async listConvites(cid) {
+    const c = await this.c();
+    return this.#q(c.from('convites').select('id, email, papel, token, criado_em').eq('clinica_id', cid).is('aceito_em', null).order('criado_em', { ascending: false }));
+  }
+  async criarConvite(cid, email, papel) {
+    const c = await this.c();
+    return this.#q(c.from('convites').insert({ clinica_id: cid, email: email.trim().toLowerCase(), papel }).select('id, email, papel, token, criado_em').single());
+  }
+  async cancelarConvite(id) { const c = await this.c(); await this.#q(c.from('convites').delete().eq('id', id)); }
+  async removerMembro(cid, uid) { const c = await this.c(); await this.#q(c.rpc('remover_membro', { cid, uid })); }
+  async verConvite(t) { const c = await this.c(); const r = await this.#q(c.rpc('ver_convite', { t })); return r && r[0] ? r[0] : null; }
+  async aceitarConvite(t) { const c = await this.c(); return this.#q(c.rpc('aceitar_convite', { t })); }
 
   async listClinicas() {
     const c = await this.c();
@@ -142,39 +159,100 @@ class DemoStore {
   #salvar() { lsSet(DEMO_KEY, JSON.stringify(this.#db)); }
   reset() { lsDel(DEMO_KEY); this.#db = null; }
 
-  get logado() { return !!this.db.sessao; }
+  get logado() { return !!this.db.usuario; }
   async getSession() { return { demo: true }; }
-  async signOut() { this.db.sessao = null; this.#salvar(); }
+  async signOut() { this.db.usuario = null; this.#salvar(); }
   async resetPassword() { throw new Error('Na demonstração não enviamos e-mails. Com o sistema no ar, chega um link para criar uma nova senha.'); }
+
+  #prep() {
+    const db = this.db;
+    db.contas = db.contas || []; db.membros = db.membros || []; db.convites = db.convites || [];
+    // contas antigas guardavam a clínica direto na conta
+    db.contas.forEach(c => { if (c.clinica_id && !db.membros.some(m => m.email === c.email && m.clinica_id === c.clinica_id))
+      db.membros.push({ clinica_id: c.clinica_id, email: c.email, papel: 'dono', criado_em: new Date().toISOString() }); });
+    if (!db.membros.some(m => m.clinica_id === 'demo-clinica'))
+      db.membros.push({ clinica_id: 'demo-clinica', email: 'voce@exemplo.com', papel: 'dono', criado_em: new Date().toISOString() });
+    return db;
+  }
+  #entrarComo(email) {
+    const db = this.db; db.usuario = email;
+    const m = db.membros.find(x => x.email === email);
+    if (m) lsSet('isso-clinica', m.clinica_id);
+    this.#salvar();
+  }
 
   // Na demonstração, o cadastro cria um consultório só deste navegador, vazio e com o nome informado
   async signUp(d) {
     await new Promise(r => setTimeout(r, 500));
-    const db = this.db;
-    db.contas = db.contas || [];
-    if (db.contas.some(c => c.email === d.email)) throw new Error('Este e-mail já tem cadastro. Use a aba Entrar.');
+    const db = this.#prep();
+    const email = d.email.trim().toLowerCase();
+    if (db.contas.some(c => c.email === email)) throw new Error('Este e-mail já tem cadastro. Use a aba Entrar.');
+    if (d.convite) {
+      const cv = db.convites.find(x => x.token === d.convite && !x.aceito_em);
+      if (!cv) throw new Error('Convite inválido ou já utilizado.');
+      if (cv.email !== email) throw new Error(`Este convite foi enviado para ${cv.email}.`);
+      db.contas.push({ email, senha: d.senha });
+      db.membros.push({ clinica_id: cv.clinica_id, email, papel: cv.papel, criado_em: new Date().toISOString() });
+      cv.aceito_em = new Date().toISOString();
+      this.#entrarComo(email); lsSet('isso-view', 'funil');
+      return { sessao: true, demo: true, convite: true };
+    }
     const fim = new Date(); fim.setDate(fim.getDate() + (CONFIG.DIAS_TESTE || 14));
     const z = n => String(n).padStart(2, '0');
     const clinica = { id: novoId(), nome: d.clinica_nome, whatsapp: d.whatsapp, status: 'teste', especialidade: d.especialidade || 'odonto',
       teste_ate: `${fim.getFullYear()}-${z(fim.getMonth() + 1)}-${z(fim.getDate())}` };
     db.clinicas.push(clinica);
-    db.contas.push({ email: d.email, senha: d.senha, clinica_id: clinica.id, nome: d.responsavel });
-    db.sessao = clinica.id;
-    this.#salvar();
-    lsSet('isso-clinica', clinica.id);
-    lsSet('isso-view', 'funil');
+    db.contas.push({ email, senha: d.senha, nome: d.responsavel });
+    db.membros.push({ clinica_id: clinica.id, email, papel: 'dono', criado_em: new Date().toISOString() });
+    this.#entrarComo(email); lsSet('isso-view', 'funil');
     return { sessao: true, demo: true };
   }
   async signIn(email, senha) {
     await new Promise(r => setTimeout(r, 400));
-    const conta = (this.db.contas || []).find(c => c.email === email.trim().toLowerCase());
+    const db = this.#prep();
+    const conta = db.contas.find(c => c.email === email.trim().toLowerCase());
     if (!conta || conta.senha !== senha) throw new Error('E-mail ou senha incorretos.');
-    this.db.sessao = conta.clinica_id; this.#salvar();
-    lsSet('isso-clinica', conta.clinica_id);
+    this.#entrarComo(conta.email);
   }
   async listClinicas() {
-    const id = this.db.sessao || 'demo-clinica';
-    return structuredClone(this.db.clinicas.filter(c => c.id === id));
+    const db = this.#prep();
+    if (!db.usuario) return structuredClone(db.clinicas.filter(c => c.id === 'demo-clinica'));
+    const ids = db.membros.filter(m => m.email === db.usuario).map(m => m.clinica_id);
+    return structuredClone(db.clinicas.filter(c => ids.includes(c.id)));
+  }
+
+  // ---------- equipe (demonstração) ----------
+  async meuUsuario() { const db = this.#prep(); const e = db.usuario || 'voce@exemplo.com'; return { id: e, email: e }; }
+  async listEquipe(cid) {
+    const db = this.#prep();
+    return db.membros.filter(m => m.clinica_id === cid).map(m => ({ user_id: m.email, email: m.email, papel: m.papel, criado_em: m.criado_em }));
+  }
+  async listConvites(cid) { return structuredClone(this.#prep().convites.filter(c => c.clinica_id === cid && !c.aceito_em)); }
+  async criarConvite(cid, email, papel) {
+    const db = this.#prep(); email = email.trim().toLowerCase();
+    if (db.membros.some(m => m.clinica_id === cid && m.email === email)) throw new Error('Essa pessoa já faz parte da equipe.');
+    const cv = { id: novoId(), clinica_id: cid, email, papel, token: novoId(), criado_em: new Date().toISOString(), aceito_em: null };
+    db.convites.push(cv); this.#salvar(); return structuredClone(cv);
+  }
+  async cancelarConvite(id) { const db = this.#prep(); db.convites = db.convites.filter(c => c.id !== id); this.#salvar(); }
+  async removerMembro(cid, uid) {
+    const db = this.#prep(); const eu = db.usuario || 'voce@exemplo.com';
+    if (uid === eu) throw new Error('Você não pode remover a si mesmo.');
+    db.membros = db.membros.filter(m => !(m.clinica_id === cid && m.email === uid)); this.#salvar();
+  }
+  async verConvite(t) {
+    const db = this.#prep(); const cv = db.convites.find(c => c.token === t); if (!cv) return null;
+    const cl = db.clinicas.find(c => c.id === cv.clinica_id) || {};
+    return { clinica: cl.nome, email: cv.email, especialidade: cl.especialidade || 'odonto', valido: !cv.aceito_em };
+  }
+  async aceitarConvite(t) {
+    const db = this.#prep(); const cv = db.convites.find(c => c.token === t && !c.aceito_em);
+    if (!cv) throw new Error('Convite inválido ou já utilizado.');
+    if (cv.email !== db.usuario) throw new Error(`Este convite foi enviado para ${cv.email}.`);
+    if (!db.membros.some(m => m.clinica_id === cv.clinica_id && m.email === cv.email))
+      db.membros.push({ clinica_id: cv.clinica_id, email: cv.email, papel: cv.papel, criado_em: new Date().toISOString() });
+    cv.aceito_em = new Date().toISOString(); lsSet('isso-clinica', cv.clinica_id); this.#salvar();
+    return cv.clinica_id;
   }
   async listLeads(cid) {
     return structuredClone(this.db.leads.filter(l => l.clinica_id === cid)

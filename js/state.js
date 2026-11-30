@@ -18,7 +18,8 @@ export const state = {
   retFiltro: 'hoje',
 
   // resultados
-  res: { preset: 'mes', ini: inicioMes(hoje()), fim: hoje(), grupo: 'dia' },
+  res: { preset: 'mes', ini: inicioMes(hoje()), fim: hoje(), grupo: 'dia', fOrigem: '', fTrat: '' },
+  souDono: false,
 };
 
 export const clinicaAtual = () => state.clinicas.find(c => c.id === state.clinicaId);
