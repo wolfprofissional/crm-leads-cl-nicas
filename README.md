@@ -43,6 +43,7 @@ Tudo fica em `PERFIS` no `js/config.js`.
 | Médico(a) | `cadastro.html?tipo=medico` |
 | Esteticista | `cadastro.html?tipo=estetica` |
 | Veterinário(a) | `cadastro.html?tipo=vet` |
+| Agência de marketing digital | `cadastro.html?tipo=agencia` |
 
 Bancos criados antes desta versão: rodar `supabase/migracao-perfis.sql` uma vez.
 
@@ -145,3 +146,4 @@ prontuário ou outras informações de saúde nas observações. No contrato com
 - Filtros por origem e tratamento valem para todas as métricas.
 - Funil etapa a etapa, origem e tratamento do início ao fim (quantidade, %, R$, ticket, tempo), tempo de cada etapa, horários de chegada, motivos de perda, pipeline em aberto e retorno do investimento em anúncios (ROAS).
 - **Exportar PDF** (impressão em A4 com cabeçalho do relatório) e **Copiar resumo** (texto pronto para WhatsApp).
+- Nicho agência: `supabase/migracao-agencia.sql` (já executado).
