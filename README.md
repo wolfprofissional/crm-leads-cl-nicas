@@ -147,3 +147,9 @@ prontuário ou outras informações de saúde nas observações. No contrato com
 - Funil etapa a etapa, origem e tratamento do início ao fim (quantidade, %, R$, ticket, tempo), tempo de cada etapa, horários de chegada, motivos de perda, pipeline em aberto e retorno do investimento em anúncios (ROAS).
 - **Exportar PDF** (impressão em A4 com cabeçalho do relatório) e **Copiar resumo** (texto pronto para WhatsApp).
 - Nicho agência: `supabase/migracao-agencia.sql` (já executado).
+
+## Ficha do lead e datas
+- Cada nicho tem a sua ficha completa (em `PERFIS[x].campos`, em `js/config.js`), salva na coluna `extras` (jsonb).
+- CEP preenche o endereço automaticamente (ViaCEP); site, Instagram, Drive e e-mail viram atalhos clicáveis.
+- “Chegou em” e “Data do fechamento” podem ser informadas, para lançar atendimentos antigos no mês certo.
+- Banco: `supabase/migracao-ficha.sql` (já executado).

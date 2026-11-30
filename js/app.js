@@ -4,11 +4,12 @@
 import { CONFIG, ETAPAS, ETAPAS_ABERTAS, T, PERFIL, PERFIS, aplicarPerfil } from './config.js';
 import { createStore, lsGet, lsSet } from './store.js';
 import { state, clinicaAtual } from './state.js';
-import { $, $$, esc, hoje, somarDias, diasEntre, ddmm, dataHora, toLocalInput, etapaNome, waLink, toast, logo, ICON } from './util.js';
+import { $, $$, esc, hoje, diaDe, somarDias, diasEntre, ddmm, dataHora, toLocalInput, etapaNome, waLink, toast, logo, ICON } from './util.js';
 import * as Funil from './funil.js';
 import * as Retornos from './retornos.js';
 import * as Resultados from './resultados.js';
 import { abrirEquipe } from './equipe.js';
+import { renderFicha, lerFicha, validarFicha, ligarFicha, linksRapidos } from './ficha.js';
 
 const VIEWS = { funil: Funil, retornos: Retornos, resultados: Resultados };
 const ABAS = [
@@ -290,6 +291,7 @@ function abrirLead(lead, preset = {}) {
         <a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${ICON.wa}Chamar no WhatsApp</a>
         ${waConf ? `<a class="btn btn-wa-claro" href="${esc(waConf)}" target="_blank" rel="noopener">Confirmar ${T.aval}</a>` : ''}
       </div>` : ''}
+      ${linksRapidos(lead)}
 
       <fieldset class="etapas"><legend>Etapa</legend>
         <div class="seg">${ETAPAS.map(e => `<label class="seg-op seg-${e.id}"><input type="radio" name="etapa" value="${e.id}" ${l.etapa === e.id ? 'checked' : ''}><span>${esc(e.nome)}</span></label>`).join('')}</div>
@@ -298,13 +300,15 @@ function abrirLead(lead, preset = {}) {
       <div class="grid2">
         <label class="span2">Nome *<input name="nome" required value="${esc(l.nome)}" autocomplete="off"></label>
         <label>WhatsApp<input name="telefone" type="tel" inputmode="tel" placeholder="(31) 99999-9999" value="${esc(l.telefone)}"></label>
-        <label>De onde veio<select name="origem">${origens.map(o => `<option ${o === l.origem ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+        <label>Chegou em<input name="chegou" type="date" max="${h}" value="${esc(lead ? diaDe(lead.criado_em) : h)}"></label>
+        <label class="span2">De onde veio<select name="origem">${origens.map(o => `<option ${o === l.origem ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
         <label class="span2">${T.Trat} de interesse<input name="procedimento" list="procs" value="${esc(l.procedimento)}" autocomplete="off" placeholder="${esc(PERFIL.exProc)}">
           <datalist id="procs">${CONFIG.PROCEDIMENTOS.map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>
       </div>
 
       <div class="grid2">
         <label>Data da ${T.aval}<input name="data_avaliacao" type="datetime-local" value="${toLocalInput(l.data_avaliacao)}"></label>
+        <label class="campo-fechou">Data do fechamento *<input name="fechou_em" type="date" max="${h}" value="${esc(lead?.fechado_em ? diaDe(lead.fechado_em) : h)}"></label>
         <label class="campo-valor">Valor do ${T.trat} (R$)<input name="valor" type="number" min="0" step="50" inputmode="decimal" placeholder="Orçamento ou valor fechado" value="${l.valor ?? ''}"></label>
         <label class="campo-perdido span2">Por que não fechou?<select name="motivo_perda"><option value="">Selecione…</option>
           ${CONFIG.MOTIVOS_PERDA.map(m => `<option ${m === l.motivo_perda ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
@@ -320,6 +324,8 @@ function abrirLead(lead, preset = {}) {
           <button type="button" class="chip-btn" data-ret="">Sem lembrete</button>
         </div>
       </div>
+
+      ${renderFicha(lead)}
 
       <label>Observações<textarea name="observacoes" rows="3" placeholder="${esc(PERFIL.exObs)}">${esc(l.observacoes)}</textarea></label>
 
@@ -343,6 +349,7 @@ function abrirLead(lead, preset = {}) {
   const sync = () => { form.dataset.etapa = form.etapa.value; };
   form.addEventListener('change', e => { if (e.target.name === 'etapa') sync(); });
   sync();
+  ligarFicha(form);
   $$('[data-ret]', form).forEach(b => b.addEventListener('click', () => { form.proximo_retorno.value = b.dataset.ret; }));
   form.addEventListener('submit', e => { e.preventDefault(); enviarLead(form, lead); });
 
@@ -399,9 +406,25 @@ async function enviarLead(form, lead) {
     proximo_retorno: ETAPAS_ABERTAS.includes(etapa) && etapa !== 'agendado' ? f.get('proximo_retorno') : null,
     data_avaliacao: f.get('data_avaliacao') ? new Date(f.get('data_avaliacao')).toISOString() : null,
     observacoes: (f.get('observacoes') || '').trim(),
+    extras: lerFicha(form, lead?.extras),
   };
   const falha = msg => { erro.textContent = msg; erro.hidden = false; };
   if (!dados.nome) return falha('Informe o nome.');
+  const erroFicha = validarFicha(form);
+  if (erroFicha) return falha(erroFicha);
+
+  // datas: guarda ao meio-dia para não "virar" o dia por fuso; mantém o horário original se o dia não mudou
+  const meioDia = d => new Date(`${d}T12:00:00`).toISOString();
+  const chegou = f.get('chegou') || hoje();
+  const fechouEm = f.get('fechou_em') || hoje();
+  if (chegou > hoje()) return falha('A data de chegada não pode ser no futuro.');
+  if (!lead || diaDe(lead.criado_em) !== chegou) dados.criado_em = lead || chegou !== hoje() ? meioDia(chegou) : new Date().toISOString();
+  if (etapa === 'fechou') {
+    if (fechouEm > hoje()) return falha('A data do fechamento não pode ser no futuro.');
+    if (fechouEm < chegou) return falha('A data do fechamento não pode ser antes da chegada.');
+    const mesmoDia = lead?.fechado_em && lead.etapa === 'fechou' && diaDe(lead.fechado_em) === fechouEm;
+    if (!mesmoDia) dados.fechado_em = fechouEm === hoje() ? new Date().toISOString() : meioDia(fechouEm);
+  }
   if (etapa === 'fechou' && !(dados.valor > 0)) return falha(`Informe o valor do ${T.trat} ${T.fechado} para entrar no faturamento.`);
   if (etapa === 'perdido' && !dados.motivo_perda) return falha('Escolha o motivo.');
   if (etapa === 'agendado' && !dados.data_avaliacao) return falha(`Informe a data da ${T.aval}.`);

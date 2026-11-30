@@ -13,7 +13,7 @@ const novoId = () =>
     : Math.random().toString(36).slice(2) + Date.now().toString(36);
 
 const CAMPOS_LEAD = ['clinica_id', 'nome', 'telefone', 'procedimento', 'origem', 'etapa', 'valor',
-  'motivo_perda', 'proximo_retorno', 'data_avaliacao', 'observacoes'];
+  'motivo_perda', 'proximo_retorno', 'data_avaliacao', 'observacoes', 'extras', 'criado_em', 'fechado_em'];
 
 function limpar(dados) {
   const out = {};
@@ -264,9 +264,10 @@ class DemoStore {
   }
   async createLead(dados) {
     const agora = new Date().toISOString();
-    const lead = { id: novoId(), origem: 'Outro', etapa: 'novo', ...limpar(dados), criado_em: agora, atualizado_em: agora,
+    const d = limpar(dados);
+    const lead = { id: novoId(), origem: 'Outro', etapa: 'novo', extras: {}, ...d, criado_em: d.criado_em || agora, atualizado_em: agora,
       fechado_em: null };
-    if (lead.etapa === 'fechou') lead.fechado_em = agora;
+    if (lead.etapa === 'fechou') lead.fechado_em = d.fechado_em || agora;
     this.db.leads.push(lead);
     this.#hist(lead, 'etapa', 'criado>' + lead.etapa);
     this.#salvar();
@@ -278,7 +279,7 @@ class DemoStore {
     const p = limpar(patch); delete p.clinica_id;
     const etapaAntes = lead.etapa;
     Object.assign(lead, p, { atualizado_em: new Date().toISOString() });
-    if (lead.etapa === 'fechou' && etapaAntes !== 'fechou') lead.fechado_em = new Date().toISOString();
+    if (lead.etapa === 'fechou' && !lead.fechado_em) lead.fechado_em = new Date().toISOString();
     if (lead.etapa !== 'fechou') lead.fechado_em = null;
     if (lead.etapa !== etapaAntes) this.#hist(lead, 'etapa', etapaAntes + '>' + lead.etapa);
     this.#salvar();

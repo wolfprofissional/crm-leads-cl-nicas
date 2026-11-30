@@ -5,6 +5,8 @@ import { CONFIG, ETAPAS, ETAPAS_ABERTAS, T } from './config.js';
 import { state, clinicaAtual } from './state.js';
 import { $, $$, esc, brl, brlCurto, hoje, ddmm, hora, diaDe, somarDias, diasDesde, ha, waLink, ICON, plural } from './util.js';
 
+import { textoFicha } from './ficha.js';
+
 const PROXIMA = { novo: 'contato', contato: 'agendado', agendado: 'compareceu', compareceu: 'fechou' };
 
 export function filtrados() {
@@ -13,7 +15,7 @@ export function filtrados() {
   return state.leads.filter(l =>
     (!state.filtroOrigem || l.origem === state.filtroOrigem) &&
     (!state.soAtrasados || (ETAPAS_ABERTAS.includes(l.etapa) && l.proximo_retorno && l.proximo_retorno <= h)) &&
-    (!q || [l.nome, l.telefone, l.procedimento].join(' ').toLowerCase().includes(q)));
+    (!q || [l.nome, l.telefone, l.procedimento, textoFicha(l)].join(' ').toLowerCase().includes(q)));
 }
 
 export function badgeRetorno(l) {
@@ -105,7 +107,7 @@ export function render() {
     </form>
 
     <div class="barra">
-      <label class="busca">${ICON.search}<input id="busca" type="search" placeholder="Buscar ${T.pessoa}, telefone ou ${T.trat}" value="${esc(state.busca)}" aria-label="Buscar"></label>
+      <label class="busca">${ICON.search}<input id="busca" type="search" placeholder="Buscar ${T.pessoa}, telefone, ${T.trat} ou dado da ficha" value="${esc(state.busca)}" aria-label="Buscar"></label>
       <select id="f-origem" aria-label="Filtrar por origem">
         <option value="">Todas as origens</option>
         ${CONFIG.ORIGENS.map(o => `<option ${o === state.filtroOrigem ? 'selected' : ''}>${esc(o)}</option>`).join('')}
