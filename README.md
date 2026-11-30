@@ -1,4 +1,4 @@
-# Isso! CRM — o CRM para dentistas, médicos e clínicas de estética
+# Isso! CRM — o CRM para dentistas, médicos, clínicas de estética e veterinárias
 
 **No ar (testes):** https://wolfprofissional.github.io/crm-leads-cl-nicas/ · cadastro: https://wolfprofissional.github.io/crm-leads-cl-nicas/cadastro.html
 
@@ -32,7 +32,7 @@ Cada clínica entra com seu próprio login e vê **somente os próprios leads**.
   (dados do consultório e acesso). O banco cria a clínica automaticamente, em **teste grátis de 14 dias**,
   e o dentista já entra como dono. Quando o teste acaba, o painel mostra um aviso para falar com a agência.
 
-## Perfis (um sistema, três linguagens)
+## Perfis (um sistema, quatro linguagens)
 No cadastro a pessoa escolhe a área, e o CRM se adapta: termos (paciente/cliente, avaliação/consulta,
 tratamento/procedimento), nomes das etapas, tratamentos sugeridos, motivos de perda e mensagens de WhatsApp.
 Tudo fica em `PERFIS` no `js/config.js`.
@@ -42,6 +42,7 @@ Tudo fica em `PERFIS` no `js/config.js`.
 | Dentista | `cadastro.html?tipo=dentista` |
 | Médico(a) | `cadastro.html?tipo=medico` |
 | Esteticista | `cadastro.html?tipo=estetica` |
+| Veterinário(a) | `cadastro.html?tipo=vet` |
 
 Bancos criados antes desta versão: rodar `supabase/migracao-perfis.sql` uma vez.
 
