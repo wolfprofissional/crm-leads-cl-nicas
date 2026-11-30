@@ -134,3 +134,14 @@ Para você (agência) enxergar todas as clínicas, rode o último bloco de `nova
 Guarde apenas dados comerciais do lead (contato, interesse, etapa). Não registre diagnóstico,
 prontuário ou outras informações de saúde nas observações. No contrato com a clínica, a agência
 é **operadora** dos dados e a clínica é **controladora**.
+
+## Equipe (convites)
+- Botão **Equipe** no topo: o administrador gera um convite por e-mail e envia o link (copiar, WhatsApp ou e-mail).
+- A pessoa abre `cadastro.html?convite=...`, cria a senha com o mesmo e-mail e entra direto na conta da clínica.
+- Permissões: **Equipe** (vê e preenche) ou **Administrador** (também convida e remove).
+- Banco: `supabase/migracao-equipe.sql` (já executado).
+
+## Resultados
+- Filtros por origem e tratamento valem para todas as métricas.
+- Funil etapa a etapa, origem e tratamento do início ao fim (quantidade, %, R$, ticket, tempo), tempo de cada etapa, horários de chegada, motivos de perda, pipeline em aberto e retorno do investimento em anúncios (ROAS).
+- **Exportar PDF** (impressão em A4 com cabeçalho do relatório) e **Copiar resumo** (texto pronto para WhatsApp).
