@@ -12,15 +12,7 @@ export const CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_2WbHDMivBA3TZhPSfexJ2Q_8eMTK61D',
 
   // De onde o contato chegou (a maioria chega pelo WhatsApp do site ou do Instagram)
-  ORIGENS: [
-    'WhatsApp pelo Instagram',
-    'WhatsApp pelo site',
-    'Direct do Instagram',
-    'Anúncio',
-    'Google',
-    'Indicação',
-    'Outro',
-  ],
+  ORIGENS: [], // preenchido pelo perfil (veja ORIGENS_PADRAO e PERFIS)
 
   // Dias de teste grátis para quem se cadastra sozinho
   DIAS_TESTE: 14,
@@ -36,6 +28,16 @@ export const CONFIG = {
 //  PERFIS — cada tipo de profissional vê o CRM com a sua linguagem.
 //  A estrutura é a mesma; mudam nomes, etapas, listas e mensagens.
 // =====================================================================
+export const ORIGENS_PADRAO = [
+  'WhatsApp pelo Instagram',
+  'WhatsApp pelo site',
+  'Direct do Instagram',
+  'Anúncio',
+  'Google',
+  'Indicação',
+  'Outro',
+];
+
 export const PERFIS = {
   odonto: {
     id: 'odonto', rotulo: 'Dentista', area: 'Odontologia', selo: 'Odonto',
@@ -108,6 +110,25 @@ export const PERFIS = {
     exProc: 'Ex.: castração, vacinas, check-up', exObs: 'Ex.: nome do pet, espécie e idade, prefere sábado…',
     exNota: 'Anotar (ex.: enviei o orçamento da castração)', pitch: 'Do “oi, quanto custa a castração?” no WhatsApp até o serviço fechado.',
   },
+  agencia: {
+    id: 'agencia', rotulo: 'Agência', area: 'Marketing digital', selo: 'Agência',
+    slogan: 'O CRM da agência de marketing digital',
+    local: 'agência', Local: 'Agência', localDo: 'da agência', noLocal: 'na agência',
+    profissionais: 'profissionais', registro: 'CNPJ', registroEx: 'Se tiver',
+    t: { pessoa: 'lead', pessoas: 'leads', novo: 'Novo lead', novos: 'novos', o: 'o',
+         aval: 'reunião', avals: 'reuniões', trat: 'serviço', trats: 'serviços', fechado: 'fechado', fechados: 'fechados' },
+    etapas: { novo: ['Novo lead', 'Novos'], contato: ['Em conversa', 'Conversa'], agendado: ['Reunião marcada', 'Reunião'],
+              compareceu: ['Proposta enviada', 'Proposta'], fechou: ['Fechou contrato', 'Fechou'], perdido: ['Não fechou', 'Não fechou'] },
+    procedimentos: ['Gestão de redes sociais', 'Tráfego pago (Meta Ads)', 'Tráfego pago (Google Ads)', 'Social media + tráfego',
+      'Criação de site', 'Landing page', 'Identidade visual / branding', 'Produção de vídeo', 'SEO', 'E-mail marketing',
+      'Automação de WhatsApp / CRM', 'Consultoria / mentoria', 'Pacote completo'],
+    motivos: ['Preço', 'Não respondeu', 'Vai pensar / sem urgência', 'Fechou com outra agência', 'Vai fazer internamente', 'Sem verba no momento', 'Outro'],
+    origens: ['Indicação', 'Instagram', 'WhatsApp', 'Site / formulário', 'Anúncio', 'Google', 'LinkedIn', 'Prospecção ativa', 'Evento / networking', 'Outro'],
+    msg: 'Olá, {nome}! Tudo bem? Aqui é da {clinica} 🚀 Vi seu contato e já vou te ajudar.',
+    confirma: 'Olá, {nome}! Passando para confirmar nossa reunião {quando}. Podemos confirmar? 😊',
+    exProc: 'Ex.: social media + tráfego pago', exObs: 'Ex.: segmento da empresa, verba de mídia, quem decide, prazo para começar…',
+    exNota: 'Anotar (ex.: enviei a proposta comercial)', pitch: 'Do “oi, quanto custa pra cuidar do meu Instagram?” até o contrato assinado.',
+  },
 };
 
 export const PERFIL_PADRAO = 'odonto';
@@ -134,6 +155,7 @@ export function aplicarPerfil(id) {
   CONFIG.WHATSAPP_CONFIRMA = p.confirma;
   CONFIG.PROCEDIMENTOS = p.procedimentos;
   CONFIG.MOTIVOS_PERDA = p.motivos;
+  CONFIG.ORIGENS = p.origens || ORIGENS_PADRAO;
   document.documentElement.dataset.perfil = p.id;
   return p;
 }
