@@ -561,3 +561,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .link-centro { align-self: center; font-size: 14px; color: var(--tinta-2); }
 .cad-login .link { color: var(--tinta); font-weight: 700; font-size: inherit; }
 .leg-h { font: inherit; letter-spacing: inherit; }
+
+/* ---------- perfil da clínica ---------- */
+.selo-perfil { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--grafite); background: var(--pedra); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+@media (max-width: 640px) { .selo-perfil { display: none; } }
+
+/* ---------- escolha da área no cadastro ---------- */
+.areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.area-op { position: relative; flex-direction: row; cursor: pointer; }
+.area-op input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.area-op span { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 14px 14px 12px; border-radius: 14px; border: 1.5px solid var(--pedra-2); background: var(--papel); transition: border-color .15s, background .15s; }
+.area-op b { font-family: var(--titulo); font-size: 19px; font-weight: 500; color: var(--tinta); }
+.area-op small { font-size: 12.5px; color: var(--tinta-3); font-weight: 500; }
+.area-op:hover span { border-color: var(--pedra); }
+.area-op input:checked + span { border-color: var(--grafite); background: var(--grafite); }
+.area-op input:checked + span b { color: var(--marfim); }
+.area-op input:checked + span small { color: var(--vermelho-claro); }
+.area-op input:focus-visible + span { outline: 2px solid var(--vermelho); outline-offset: 2px; }
+@media (max-width: 420px) { .area-op b { font-size: 16px; } .area-op span { padding: 12px 10px; } }
+.cad-lista [data-t], .cad-lead [data-t], .cad-rodape [data-t] { color: inherit; font: inherit; display: inline; padding: 0; }

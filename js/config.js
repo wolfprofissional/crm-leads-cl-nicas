@@ -4,7 +4,6 @@
 
 export const CONFIG = {
   APP_NAME: 'Isso! CRM',
-  SLOGAN: 'O CRM do consultório odontológico',
 
   // Conexão com o Supabase (Project Settings > API).
   // Vazio = MODO DEMONSTRAÇÃO, com dados de exemplo salvos só no navegador.
@@ -12,11 +11,7 @@ export const CONFIG = {
   SUPABASE_URL: 'https://okyiixvdizsfufcrzwkn.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_2WbHDMivBA3TZhPSfexJ2Q_8eMTK61D',
 
-  // Mensagens prontas do botão de WhatsApp
-  WHATSAPP_MSG: 'Olá, {nome}! Tudo bem? Aqui é da {clinica} 😊 Vi sua mensagem e já vou te ajudar.',
-  WHATSAPP_CONFIRMA: 'Olá, {nome}! Passando para confirmar sua consulta de avaliação {quando} aqui na {clinica}. Podemos confirmar? 😊',
-
-  // De onde o cliente chegou (a maioria chega pelo WhatsApp do site ou do Instagram)
+  // De onde o contato chegou (a maioria chega pelo WhatsApp do site ou do Instagram)
   ORIGENS: [
     'WhatsApp pelo Instagram',
     'WhatsApp pelo site',
@@ -27,30 +22,103 @@ export const CONFIG = {
     'Outro',
   ],
 
-  // Tratamentos que aparecem como sugestão (a pessoa pode digitar outro)
-  PROCEDIMENTOS: [
-    'Lentes de contato dental', 'Facetas em resina', 'Clareamento', 'Implante', 'Protocolo (prótese sobre implante)',
-    'Prótese', 'Alinhadores invisíveis', 'Aparelho ortodôntico', 'Canal (endodontia)', 'Limpeza e profilaxia',
-    'Restauração', 'Extração de siso', 'Harmonização orofacial', 'Avaliação geral',
-  ],
-
-  MOTIVOS_PERDA: ['Preço', 'Não respondeu', 'Vai pensar / sem urgência', 'Fechou com outro dentista', 'Medo ou insegurança', 'Queria convênio', 'Outro'],
-
-  // Dias de teste grátis para clínicas que se cadastram sozinhas
+  // Dias de teste grátis para quem se cadastra sozinho
   DIAS_TESTE: 14,
 
-  // WhatsApp da agência, para a clínica falar com vocês (ex.: '5531999999999')
+  // WhatsApp da agência, para o cliente falar com vocês (ex.: '5531999999999')
   WHATSAPP_AGENCIA: '',
+
+  // Preenchidos pelo perfil da clínica (veja PERFIS abaixo)
+  SLOGAN: '', WHATSAPP_MSG: '', WHATSAPP_CONFIRMA: '', PROCEDIMENTOS: [], MOTIVOS_PERDA: [],
 };
 
-// Etapas do funil (a chave não muda; o rótulo pode ser renomeado à vontade)
-export const ETAPAS = [
-  { id: 'novo',       nome: 'Novo paciente',          curto: 'Novos' },
-  { id: 'contato',    nome: 'Em conversa',            curto: 'Conversa' },
-  { id: 'agendado',   nome: 'Avaliação marcada',      curto: 'Marcada' },
-  { id: 'compareceu', nome: 'Orçamento apresentado',  curto: 'Orçamento' },
-  { id: 'fechou',     nome: 'Fechou tratamento',      curto: 'Fechou' },
-  { id: 'perdido',    nome: 'Não fechou',             curto: 'Não fechou' },
-];
+// =====================================================================
+//  PERFIS — cada tipo de profissional vê o CRM com a sua linguagem.
+//  A estrutura é a mesma; mudam nomes, etapas, listas e mensagens.
+// =====================================================================
+export const PERFIS = {
+  odonto: {
+    id: 'odonto', rotulo: 'Dentista', area: 'Odontologia', selo: 'Odonto',
+    slogan: 'O CRM do consultório odontológico',
+    local: 'consultório', Local: 'Consultório', localDo: 'do consultório', noLocal: 'no consultório',
+    profissionais: 'dentistas', registro: 'CRO', registroEx: 'Ex.: CRO-MG 12345',
+    t: { pessoa: 'paciente', pessoas: 'pacientes', novo: 'Novo paciente', novos: 'novos', o: 'o',
+         aval: 'avaliação', avals: 'avaliações', trat: 'tratamento', trats: 'tratamentos', fechado: 'fechado', fechados: 'fechados' },
+    etapas: { novo: ['Novo paciente', 'Novos'], contato: ['Em conversa', 'Conversa'], agendado: ['Avaliação marcada', 'Marcada'],
+              compareceu: ['Orçamento apresentado', 'Orçamento'], fechou: ['Fechou tratamento', 'Fechou'], perdido: ['Não fechou', 'Não fechou'] },
+    procedimentos: ['Lentes de contato dental', 'Facetas em resina', 'Clareamento', 'Implante', 'Protocolo (prótese sobre implante)',
+      'Prótese', 'Alinhadores invisíveis', 'Aparelho ortodôntico', 'Canal (endodontia)', 'Limpeza e profilaxia',
+      'Restauração', 'Extração de siso', 'Harmonização orofacial', 'Avaliação geral'],
+    motivos: ['Preço', 'Não respondeu', 'Vai pensar / sem urgência', 'Fechou com outro dentista', 'Medo ou insegurança', 'Queria convênio', 'Outro'],
+    msg: 'Olá, {nome}! Tudo bem? Aqui é da {clinica} 😊 Vi sua mensagem e já vou te ajudar.',
+    confirma: 'Olá, {nome}! Passando para confirmar sua consulta de avaliação {quando} aqui na {clinica}. Podemos confirmar? 😊',
+    exProc: 'Ex.: lentes de contato dental', exObs: 'Ex.: tem medo de dentista, prefere horário à noite, quer parcelar…',
+    exNota: 'Anotar (ex.: enviei o plano de tratamento)', pitch: 'Do “oi, quanto custa a lente?” no WhatsApp até o tratamento fechado.',
+  },
+  medicina: {
+    id: 'medicina', rotulo: 'Médico(a)', area: 'Medicina', selo: 'Medicina',
+    slogan: 'O CRM do consultório médico',
+    local: 'consultório', Local: 'Consultório', localDo: 'do consultório', noLocal: 'no consultório',
+    profissionais: 'médicos', registro: 'CRM', registroEx: 'Ex.: CRM-MG 12345',
+    t: { pessoa: 'paciente', pessoas: 'pacientes', novo: 'Novo paciente', novos: 'novos', o: 'o',
+         aval: 'consulta', avals: 'consultas', trat: 'tratamento', trats: 'tratamentos', fechado: 'fechado', fechados: 'fechados' },
+    etapas: { novo: ['Novo paciente', 'Novos'], contato: ['Em conversa', 'Conversa'], agendado: ['Consulta marcada', 'Marcada'],
+              compareceu: ['Consultou / orçamento', 'Consultou'], fechou: ['Fechou tratamento', 'Fechou'], perdido: ['Não fechou', 'Não fechou'] },
+    procedimentos: ['Consulta particular', 'Retorno', 'Check-up', 'Toxina botulínica', 'Preenchimento', 'Bioestimulador',
+      'Tratamento a laser', 'Protocolo de emagrecimento', 'Terapia hormonal', 'Soroterapia', 'Transplante capilar',
+      'Pequena cirurgia', 'Cirurgia plástica'],
+    motivos: ['Preço', 'Não respondeu', 'Vai pensar / sem urgência', 'Fechou com outro médico', 'Queria convênio', 'Medo ou insegurança', 'Outro'],
+    msg: 'Olá, {nome}! Tudo bem? Aqui é do {clinica} 😊 Vi sua mensagem e já vou te ajudar.',
+    confirma: 'Olá, {nome}! Passando para confirmar sua consulta {quando} aqui no {clinica}. Podemos confirmar? 😊',
+    exProc: 'Ex.: consulta particular, check-up', exObs: 'Ex.: tem plano de saúde, prefere horário à noite, quer parcelar…',
+    exNota: 'Anotar (ex.: enviei o orçamento do procedimento)', pitch: 'Do “oi, tem horário pra consulta?” no WhatsApp até o tratamento fechado.',
+  },
+  estetica: {
+    id: 'estetica', rotulo: 'Esteticista', area: 'Estética', selo: 'Estética',
+    slogan: 'O CRM da clínica de estética',
+    local: 'clínica', Local: 'Clínica', localDo: 'da clínica', noLocal: 'na clínica',
+    profissionais: 'profissionais', registro: 'Registro profissional', registroEx: 'Se tiver',
+    t: { pessoa: 'cliente', pessoas: 'clientes', novo: 'Novo cliente', novos: 'novos', o: 'o',
+         aval: 'avaliação', avals: 'avaliações', trat: 'procedimento', trats: 'procedimentos', fechado: 'fechado', fechados: 'fechados' },
+    etapas: { novo: ['Novo cliente', 'Novos'], contato: ['Em conversa', 'Conversa'], agendado: ['Avaliação marcada', 'Marcada'],
+              compareceu: ['Proposta apresentada', 'Proposta'], fechou: ['Fechou pacote', 'Fechou'], perdido: ['Não fechou', 'Não fechou'] },
+    procedimentos: ['Limpeza de pele', 'Peeling', 'Microagulhamento', 'Drenagem linfática', 'Massagem modeladora',
+      'Depilação a laser', 'Design de sobrancelhas', 'Criolipólise', 'Radiofrequência', 'Ultrassom microfocado',
+      'Tratamento para manchas', 'Pacote corporal', 'Pacote facial'],
+    motivos: ['Preço', 'Não respondeu', 'Vai pensar / sem urgência', 'Fechou com outra clínica', 'Sem tempo / agenda', 'Outro'],
+    msg: 'Oi, {nome}! Tudo bem? Aqui é da {clinica} 💆‍♀️ Vi sua mensagem e já vou te ajudar.',
+    confirma: 'Oi, {nome}! Passando para confirmar sua avaliação {quando} aqui na {clinica}. Podemos confirmar? 😊',
+    exProc: 'Ex.: limpeza de pele, pacote de drenagem', exObs: 'Ex.: quer pacote de 10 sessões, prefere sábado, quer parcelar…',
+    exNota: 'Anotar (ex.: enviei os valores do pacote)', pitch: 'Do “oi, quanto custa a limpeza de pele?” no WhatsApp até o pacote fechado.',
+  },
+};
 
+export const PERFIL_PADRAO = 'odonto';
+
+// Etapas do funil (a chave não muda; os nomes vêm do perfil)
+export const ETAPAS = [
+  { id: 'novo' }, { id: 'contato' }, { id: 'agendado' }, { id: 'compareceu' }, { id: 'fechou' }, { id: 'perdido' },
+];
 export const ETAPAS_ABERTAS = ['novo', 'contato', 'agendado', 'compareceu'];
+
+// Termos do perfil em uso. T.pessoa = "paciente" ou "cliente", T.Pessoa = "Paciente"...
+export const T = {};
+export let PERFIL = PERFIS[PERFIL_PADRAO];
+
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function aplicarPerfil(id) {
+  PERFIL = PERFIS[id] || PERFIS[PERFIL_PADRAO];
+  const p = PERFIL;
+  for (const [k, v] of Object.entries(p.t)) { T[k] = v; T[cap(k)] = cap(v); }
+  ETAPAS.forEach(e => { [e.nome, e.curto] = p.etapas[e.id]; });
+  CONFIG.SLOGAN = p.slogan;
+  CONFIG.WHATSAPP_MSG = p.msg;
+  CONFIG.WHATSAPP_CONFIRMA = p.confirma;
+  CONFIG.PROCEDIMENTOS = p.procedimentos;
+  CONFIG.MOTIVOS_PERDA = p.motivos;
+  document.documentElement.dataset.perfil = p.id;
+  return p;
+}
+
+aplicarPerfil(PERFIL_PADRAO);

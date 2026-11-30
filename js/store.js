@@ -92,7 +92,7 @@ class SupabaseStore {
 
   async listClinicas() {
     const c = await this.c();
-    return this.#q(c.from('clinicas').select('id, nome, whatsapp, status, teste_ate').eq('ativa', true).order('nome'));
+    return this.#q(c.from('clinicas').select('id, nome, whatsapp, status, teste_ate, especialidade').eq('ativa', true).order('nome'));
   }
   async listLeads(clinicaId) {
     const c = await this.c();
@@ -155,7 +155,7 @@ class DemoStore {
     if (db.contas.some(c => c.email === d.email)) throw new Error('Este e-mail já tem cadastro. Use a aba Entrar.');
     const fim = new Date(); fim.setDate(fim.getDate() + (CONFIG.DIAS_TESTE || 14));
     const z = n => String(n).padStart(2, '0');
-    const clinica = { id: novoId(), nome: d.clinica_nome, whatsapp: d.whatsapp, status: 'teste',
+    const clinica = { id: novoId(), nome: d.clinica_nome, whatsapp: d.whatsapp, status: 'teste', especialidade: d.especialidade || 'odonto',
       teste_ate: `${fim.getFullYear()}-${z(fim.getMonth() + 1)}-${z(fim.getDate())}` };
     db.clinicas.push(clinica);
     db.contas.push({ email: d.email, senha: d.senha, clinica_id: clinica.id, nome: d.responsavel });
@@ -224,7 +224,7 @@ function gerarDemo() {
   let s = 20261128;
   const r = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
   const pick = a => a[Math.floor(r() * a.length)];
-  const clinica = { id: 'demo-clinica', nome: 'Odonto Sorriso', whatsapp: '31999990000', status: 'ativa' };
+  const clinica = { id: 'demo-clinica', nome: 'Odonto Sorriso', whatsapp: '31999990000', status: 'ativa', especialidade: 'odonto' };
 
   const nomes = ['Ana', 'Juliana', 'Mariana', 'Fernanda', 'Camila', 'Patrícia', 'Bruna', 'Letícia', 'Aline', 'Carla',
     'Renata', 'Vanessa', 'Beatriz', 'Larissa', 'Gabriela', 'Tatiane', 'Débora', 'Priscila', 'Rafaela', 'Natália',

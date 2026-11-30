@@ -1,7 +1,7 @@
 // =====================================================================
 //  Isso! CRM — aplicativo (login, estrutura, ficha do contato e ações)
 // =====================================================================
-import { CONFIG, ETAPAS, ETAPAS_ABERTAS } from './config.js';
+import { CONFIG, ETAPAS, ETAPAS_ABERTAS, T, PERFIL, PERFIS, aplicarPerfil } from './config.js';
 import { createStore, lsGet, lsSet } from './store.js';
 import { state, clinicaAtual } from './state.js';
 import { $, $$, esc, hoje, somarDias, diasEntre, ddmm, dataHora, toLocalInput, etapaNome, waLink, toast, logo, ICON } from './util.js';
@@ -33,7 +33,7 @@ async function boot() {
 function telaAuth(html) {
   document.body.innerHTML = `<main class="auth">
     <section class="auth-marca">${logo('logo-grande')}
-      <p class="auth-slogan">Cada paciente no lugar certo.<br>Cada tratamento fechado à vista. <em>É isso.</em></p></section>
+      <p class="auth-slogan">Cada contato no lugar certo.<br>Cada venda à vista. <em>É isso.</em></p></section>
     <section class="auth-form"><div class="auth-card">${html}</div></section>
   </main><div id="toast" role="status" aria-live="polite"></div>`;
 }
@@ -48,7 +48,7 @@ function renderLogin() {
       <button class="btn btn-primary btn-lg" type="submit">Entrar</button>
       <button class="link" type="button" id="esqueci">Esqueci minha senha</button>
     </form>
-    <p class="auth-cadastro">Ainda não usa? <a href="cadastro.html">Cadastre seu consultório</a></p>`);
+    <p class="auth-cadastro">Ainda não usa? <a href="cadastro.html">Crie sua conta</a></p>`);
   $('#f-login').addEventListener('submit', async e => {
     e.preventDefault();
     const f = new FormData(e.target), btn = e.submitter;
@@ -94,6 +94,7 @@ async function entrar() {
   }
   const salva = lsGet('isso-clinica');
   state.clinicaId = state.clinicas.find(c => c.id === salva)?.id || state.clinicas[0].id;
+  aplicarPerfil(clinicaAtual()?.especialidade);
   renderShell();
   await carregarLeads();
 }
@@ -115,16 +116,16 @@ async function carregarLeads() {
   const selo = $('#selo');
   if (selo) selo.innerHTML = s.resta != null ? `<span class="selo-teste ${s.resta <= 3 ? 'acabando' : ''}">Teste grátis · ${s.resta === 0 ? 'último dia' : s.resta === 1 ? 'falta 1 dia' : `faltam ${s.resta} dias`}</span>` : '';
   if (s.bloqueada) {
-    const wa = CONFIG.WHATSAPP_AGENCIA ? `https://wa.me/${CONFIG.WHATSAPP_AGENCIA}?text=${encodeURIComponent('Olá! Quero continuar usando o Isso! CRM no ' + (clinicaAtual()?.nome || 'meu consultório') + '.')}` : null;
+    const wa = CONFIG.WHATSAPP_AGENCIA ? `https://wa.me/${CONFIG.WHATSAPP_AGENCIA}?text=${encodeURIComponent('Olá! Quero continuar usando o Isso! CRM no ' + (clinicaAtual()?.nome || 'minha clínica') + '.')}` : null;
     $('#view').innerHTML = `<div class="vazio vazio-grande"><span class="vazio-mark">isso<span class="bang">!</span></span>
-      <strong>${s.fimTeste ? 'Seu teste grátis terminou.' : 'O acesso deste consultório está pausado.'}</strong>
-      <span>Seus pacientes continuam guardados. Fale com a gente para continuar.</span>
+      <strong>${s.fimTeste ? 'Seu teste grátis terminou.' : `O acesso ${PERFIL.localDo} está pausado.`}</strong>
+      <span>Seus ${T.pessoas} continuam guardados. Fale com a gente para continuar.</span>
       ${wa ? `<a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${ICON.wa}Falar no WhatsApp</a>` : ''}</div>`;
     return;
   }
   $('#view').innerHTML = '<div class="carregando">Carregando…</div>';
   try { state.leads = await state.store.listLeads(state.clinicaId); renderView(); }
-  catch (e) { $('#view').innerHTML = `<div class="vazio">Erro ao carregar os pacientes: ${esc(e.message)}</div>`; }
+  catch (e) { $('#view').innerHTML = `<div class="vazio">Erro ao carregar os ${T.pessoas}: ${esc(e.message)}</div>`; }
 }
 
 // ---------- estrutura ----------
@@ -137,20 +138,23 @@ function renderShell() {
 
   document.body.innerHTML = `
     <header class="topo">
-      <div class="topo-esq">${logo()}${seletor}<span id="selo"></span></div>
+      <div class="topo-esq">${logo()}${seletor}<span class="selo-perfil">${esc(PERFIL.selo)}</span><span id="selo"></span></div>
       <nav class="abas" role="tablist">${ABAS.map(a =>
         `<button role="tab" data-aba="${a.id}" aria-selected="${state.view === a.id}">${a.icon}<span>${a.nome}</span><b class="aba-badge" data-badge="${a.id}"></b></button>`).join('')}
       </nav>
       <div class="topo-dir">
-        <button class="btn btn-claro" data-action="novo">${ICON.plus}<span>Novo paciente</span></button>
+        <button class="btn btn-claro" data-action="novo">${ICON.plus}<span>${T.Novo}</span></button>
         ${demo && !state.store.logado ? '<a class="btn btn-ghost-escuro" href="cadastro.html#entrar">Entrar</a>' : '<button class="btn btn-ghost-escuro" id="sair">Sair</button>'}
       </div>
     </header>
     <main id="view"></main>
-    <div id="drawer-wrap" hidden><div class="drawer-fundo" data-action="fechar"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Ficha do paciente"></aside></div>
+    <div id="drawer-wrap" hidden><div class="drawer-fundo" data-action="fechar"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Ficha"></aside></div>
     <div id="toast" role="status" aria-live="polite"></div>`;
 
-  $('#sel-clinica')?.addEventListener('change', e => { state.clinicaId = e.target.value; lsSet('isso-clinica', state.clinicaId); carregarLeads(); });
+  $('#sel-clinica')?.addEventListener('change', e => {
+    state.clinicaId = e.target.value; lsSet('isso-clinica', state.clinicaId);
+    aplicarPerfil(clinicaAtual()?.especialidade); renderShell(); carregarLeads();
+  });
   $('#sair')?.addEventListener('click', sair);
   $$('[data-aba]').forEach(b => b.addEventListener('click', () => {
     state.view = b.dataset.aba; lsSet('isso-view', state.view);
@@ -158,6 +162,8 @@ function renderShell() {
     renderView(); window.scrollTo(0, 0);
   }));
 
+  if (renderShell.ligado) return;
+  renderShell.ligado = true;
   document.body.addEventListener('click', e => {
     if (e.target.closest('a[href]')) return;
     const a = e.target.closest('[data-action]'); if (!a) return;
@@ -170,7 +176,7 @@ function renderShell() {
       case 'avancar': if (lead) moverEtapa(lead.id, Funil.PROXIMA[lead.etapa]); break;
       case 'etapa': if (lead) moverEtapa(lead.id, a.dataset.etapa); break;
       case 'agendar': if (lead) abrirLead(lead, { etapa: 'agendado', foco: 'data_avaliacao' }); break;
-      case 'faltou': if (lead) salvar(lead, { etapa: 'contato', proximo_retorno: hoje(), data_avaliacao: null }, 'Voltou para “Em conversa”. Remarque a avaliação hoje.'); break;
+      case 'faltou': if (lead) salvar(lead, { etapa: 'contato', proximo_retorno: hoje(), data_avaliacao: null }, `Voltou para “Em conversa”. Remarque a ${T.aval} hoje.`); break;
     }
   });
   document.addEventListener('keydown', e => {
@@ -236,7 +242,7 @@ async function moverEtapa(id, etapa) {
   const patch = { etapa };
   if (!ETAPAS_ABERTAS.includes(etapa) || etapa === 'agendado') patch.proximo_retorno = null;
   if (etapa === 'compareceu' && !lead.proximo_retorno) patch.proximo_retorno = somarDias(hoje(), 2);
-  await salvar(lead, patch, etapa === 'fechou' ? 'Tratamento fechado. Isso!' : `Movido para “${etapaNome(etapa)}”`);
+  await salvar(lead, patch, etapa === 'fechou' ? `${T.Trat} ${T.fechado}. Isso!` : `Movido para “${etapaNome(etapa)}”`);
 }
 
 async function salvar(lead, patch, msg) {
@@ -252,7 +258,7 @@ async function criar(dados) {
   try {
     const novo = await state.store.createLead({ ...dados, clinica_id: state.clinicaId });
     state.leads = [novo, ...state.leads];
-    renderView(); toast('Paciente adicionado.');
+    renderView(); toast(`${T.Pessoa} adicionado.`);
     return true;
   } catch (e) { toast('Erro ao salvar: ' + e.message, 'erro'); return false; }
 }
@@ -274,14 +280,14 @@ function abrirLead(lead, preset = {}) {
 
   $('.drawer').innerHTML = `
     <header class="drawer-head">
-      <div><p class="sobre">${novo ? 'Novo paciente' : esc(etapaNome(lead.etapa))}</p>
+      <div><p class="sobre">${novo ? T.Novo : esc(etapaNome(lead.etapa))}</p>
       <h2>${novo ? 'Quem chegou?' : esc(l.nome)}</h2></div>
       <button class="icon-btn" data-action="fechar" aria-label="Fechar">${ICON.x}</button>
     </header>
     <form id="f-lead" class="drawer-body" novalidate>
       ${wa ? `<div class="wa-linha">
         <a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${ICON.wa}Chamar no WhatsApp</a>
-        ${waConf ? `<a class="btn btn-wa-claro" href="${esc(waConf)}" target="_blank" rel="noopener">Confirmar avaliação</a>` : ''}
+        ${waConf ? `<a class="btn btn-wa-claro" href="${esc(waConf)}" target="_blank" rel="noopener">Confirmar ${T.aval}</a>` : ''}
       </div>` : ''}
 
       <fieldset class="etapas"><legend>Etapa</legend>
@@ -292,13 +298,13 @@ function abrirLead(lead, preset = {}) {
         <label class="span2">Nome *<input name="nome" required value="${esc(l.nome)}" autocomplete="off"></label>
         <label>WhatsApp<input name="telefone" type="tel" inputmode="tel" placeholder="(31) 99999-9999" value="${esc(l.telefone)}"></label>
         <label>De onde veio<select name="origem">${origens.map(o => `<option ${o === l.origem ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
-        <label class="span2">Tratamento de interesse<input name="procedimento" list="procs" value="${esc(l.procedimento)}" autocomplete="off" placeholder="Ex.: lentes de contato dental">
+        <label class="span2">${T.Trat} de interesse<input name="procedimento" list="procs" value="${esc(l.procedimento)}" autocomplete="off" placeholder="${esc(PERFIL.exProc)}">
           <datalist id="procs">${CONFIG.PROCEDIMENTOS.map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>
       </div>
 
       <div class="grid2">
-        <label>Data da avaliação<input name="data_avaliacao" type="datetime-local" value="${toLocalInput(l.data_avaliacao)}"></label>
-        <label class="campo-valor">Valor do tratamento (R$)<input name="valor" type="number" min="0" step="50" inputmode="decimal" placeholder="Orçamento ou valor fechado" value="${l.valor ?? ''}"></label>
+        <label>Data da ${T.aval}<input name="data_avaliacao" type="datetime-local" value="${toLocalInput(l.data_avaliacao)}"></label>
+        <label class="campo-valor">Valor do ${T.trat} (R$)<input name="valor" type="number" min="0" step="50" inputmode="decimal" placeholder="Orçamento ou valor fechado" value="${l.valor ?? ''}"></label>
         <label class="campo-perdido span2">Por que não fechou?<select name="motivo_perda"><option value="">Selecione…</option>
           ${CONFIG.MOTIVOS_PERDA.map(m => `<option ${m === l.motivo_perda ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
       </div>
@@ -314,18 +320,18 @@ function abrirLead(lead, preset = {}) {
         </div>
       </div>
 
-      <label>Observações<textarea name="observacoes" rows="3" placeholder="Ex.: tem medo de dentista, prefere horário à noite, quer parcelar…">${esc(l.observacoes)}</textarea></label>
+      <label>Observações<textarea name="observacoes" rows="3" placeholder="${esc(PERFIL.exObs)}">${esc(l.observacoes)}</textarea></label>
 
       <p class="erro" id="lead-erro" hidden></p>
       <div class="acoes">
         ${novo ? '' : '<button type="button" class="btn btn-ghost perigo" id="excluir">Excluir</button>'}
         <span class="flex1"></span>
         <button type="button" class="btn" data-action="fechar">Cancelar</button>
-        <button type="submit" class="btn btn-primary">${novo ? 'Adicionar paciente' : 'Salvar'}</button>
+        <button type="submit" class="btn btn-primary">${novo ? `Adicionar ${T.pessoa}` : 'Salvar'}</button>
       </div>
 
       ${novo ? '' : `<section class="hist"><h3>Histórico</h3>
-        <div class="nota-nova"><input id="nota-txt" placeholder="Anotar (ex.: enviei o plano de tratamento)"><button type="button" class="btn" id="nota-add">Anotar</button></div>
+        <div class="nota-nova"><input id="nota-txt" placeholder="${esc(PERFIL.exNota)}"><button type="button" class="btn" id="nota-add">Anotar</button></div>
         <ul id="hist-lista" class="hist-lista"><li class="muted small">Carregando…</li></ul></section>`}
     </form>`;
 
@@ -345,7 +351,7 @@ function abrirLead(lead, preset = {}) {
     try {
       await state.store.deleteLead(lead.id);
       state.leads = state.leads.filter(x => x.id !== lead.id);
-      fecharDrawer(); renderView(); toast('Paciente excluído.');
+      fecharDrawer(); renderView(); toast(`${T.Pessoa} excluído.`);
     } catch (err) { toast('Erro ao excluir: ' + err.message, 'erro'); }
   });
 
@@ -395,20 +401,20 @@ async function enviarLead(form, lead) {
   };
   const falha = msg => { erro.textContent = msg; erro.hidden = false; };
   if (!dados.nome) return falha('Informe o nome.');
-  if (etapa === 'fechou' && !(dados.valor > 0)) return falha('Informe o valor do tratamento fechado para entrar no faturamento.');
+  if (etapa === 'fechou' && !(dados.valor > 0)) return falha(`Informe o valor do ${T.trat} ${T.fechado} para entrar no faturamento.`);
   if (etapa === 'perdido' && !dados.motivo_perda) return falha('Escolha o motivo.');
-  if (etapa === 'agendado' && !dados.data_avaliacao) return falha('Informe a data da avaliação.');
+  if (etapa === 'agendado' && !dados.data_avaliacao) return falha(`Informe a data da ${T.aval}.`);
 
   const btn = form.querySelector('[type=submit]'); btn.disabled = true;
   try {
     if (lead) {
       const novo = await state.store.updateLead(lead.id, dados);
       state.leads = state.leads.map(l => l.id === lead.id ? novo : l);
-      toast(etapa === 'fechou' && lead.etapa !== 'fechou' ? 'Tratamento fechado. Isso!' : 'Paciente atualizado.');
+      toast(etapa === 'fechou' && lead.etapa !== 'fechou' ? `${T.Trat} ${T.fechado}. Isso!` : `${T.Pessoa} atualizado.`);
     } else {
       const novo = await state.store.createLead({ ...dados, clinica_id: state.clinicaId });
       state.leads = [novo, ...state.leads];
-      toast('Paciente adicionado.');
+      toast(`${T.Pessoa} adicionado.`);
     }
     fecharDrawer(); renderView();
   } catch (e) { falha('Erro ao salvar: ' + e.message); btn.disabled = false; }

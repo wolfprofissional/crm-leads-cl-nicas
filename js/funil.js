@@ -1,7 +1,7 @@
 // =====================================================================
 //  FUNIL
 // =====================================================================
-import { CONFIG, ETAPAS, ETAPAS_ABERTAS } from './config.js';
+import { CONFIG, ETAPAS, ETAPAS_ABERTAS, T } from './config.js';
 import { state, clinicaAtual } from './state.js';
 import { $, $$, esc, brl, brlCurto, hoje, ddmm, hora, diaDe, somarDias, diasDesde, ha, waLink, ICON, plural } from './util.js';
 
@@ -21,7 +21,7 @@ export function badgeRetorno(l) {
     const k = diaDe(l.data_avaliacao), h = hoje();
     const passou = new Date(l.data_avaliacao) < new Date();
     const quando = k === h ? 'hoje' : k === somarDias(h, 1) ? 'amanhã' : ddmm(k);
-    return `<span class="tag ${passou ? 'tag-alerta' : k === h ? 'tag-hoje' : 'tag-info'}">${passou ? 'Avaliação passou' : 'Avaliação'} ${quando} ${hora(l.data_avaliacao)}</span>`;
+    return `<span class="tag ${passou ? 'tag-alerta' : k === h ? 'tag-hoje' : 'tag-info'}">${passou ? `${T.Aval} passou` : T.Aval} ${quando} ${hora(l.data_avaliacao)}</span>`;
   }
   if (!ETAPAS_ABERTAS.includes(l.etapa) || !l.proximo_retorno) return '';
   const h = hoje();
@@ -46,9 +46,9 @@ function card(l) {
   return `<article class="card" draggable="true" data-id="${esc(l.id)}" data-action="abrir" tabindex="0" aria-label="${esc(l.nome)}">
     <div class="card-top">
       <strong class="card-nome">${esc(l.nome)}</strong>
-      ${wa ? `<a class="wa" href="${esc(wa)}" target="_blank" rel="noopener" title="${l.etapa === 'agendado' ? 'Confirmar avaliação' : 'Chamar'} no WhatsApp" aria-label="WhatsApp de ${esc(l.nome)}">${ICON.wa}</a>` : ''}
+      ${wa ? `<a class="wa" href="${esc(wa)}" target="_blank" rel="noopener" title="${l.etapa === 'agendado' ? `Confirmar ${T.aval}` : 'Chamar'} no WhatsApp" aria-label="WhatsApp de ${esc(l.nome)}">${ICON.wa}</a>` : ''}
     </div>
-    <div class="card-proc">${esc(l.procedimento || 'Tratamento não informado')}</div>
+    <div class="card-proc">${esc(l.procedimento || `${T.Trat} não informado`)}</div>
     <div class="card-meta">
       ${badgeRetorno(l)}
       ${l.etapa === 'fechou' && l.valor ? `<span class="valor">${brl(l.valor)}</span>` : ''}
@@ -85,7 +85,7 @@ export function render() {
       </header>
       <div class="col-sub">${sub || '&nbsp;'}</div>
       <div class="col-body" data-etapa="${e.id}">
-        ${itens.map(card).join('') || `<div class="col-vazia">${e.id === 'novo' ? 'Nenhum paciente novo. Hora de anunciar?' : 'Arraste um card para cá'}</div>`}
+        ${itens.map(card).join('') || `<div class="col-vazia">${e.id === 'novo' ? `Nenhum ${T.pessoa} novo. Hora de anunciar?` : 'Arraste um card para cá'}</div>`}
       </div>
     </section>`;
   }).join('');
@@ -93,19 +93,19 @@ export function render() {
   return `<div class="funil">
     <form class="captura" id="f-captura" autocomplete="off">
       <div class="captura-tit">
-        <strong>Paciente chamou?</strong>
+        <strong>${T.Pessoa} chamou?</strong>
         <span>Anote em 5 segundos e responda no WhatsApp.</span>
       </div>
       <input name="nome" placeholder="Nome" required aria-label="Nome">
       <input name="telefone" type="tel" inputmode="tel" placeholder="WhatsApp" aria-label="WhatsApp">
       <select name="origem" aria-label="De onde veio">${CONFIG.ORIGENS.map(o => `<option>${esc(o)}</option>`).join('')}</select>
-      <input name="procedimento" list="procs-cap" placeholder="Tratamento de interesse" aria-label="Tratamento de interesse">
+      <input name="procedimento" list="procs-cap" placeholder="${T.Trat} de interesse" aria-label="${T.Trat} de interesse">
       <datalist id="procs-cap">${CONFIG.PROCEDIMENTOS.map(p => `<option value="${esc(p)}">`).join('')}</datalist>
       <button class="btn btn-primary" type="submit">${ICON.plus}<span>Adicionar</span></button>
     </form>
 
     <div class="barra">
-      <label class="busca">${ICON.search}<input id="busca" type="search" placeholder="Buscar paciente, telefone ou tratamento" value="${esc(state.busca)}" aria-label="Buscar"></label>
+      <label class="busca">${ICON.search}<input id="busca" type="search" placeholder="Buscar ${T.pessoa}, telefone ou ${T.trat}" value="${esc(state.busca)}" aria-label="Buscar"></label>
       <select id="f-origem" aria-label="Filtrar por origem">
         <option value="">Todas as origens</option>
         ${CONFIG.ORIGENS.map(o => `<option ${o === state.filtroOrigem ? 'selected' : ''}>${esc(o)}</option>`).join('')}
@@ -113,7 +113,7 @@ export function render() {
       <button class="filtro-chip ${state.soAtrasados ? 'on' : ''}" id="f-atrasados" type="button" aria-pressed="${state.soAtrasados}">
         Retornos pendentes ${atrasados ? `<b>${atrasados}</b>` : ''}
       </button>
-      <span class="barra-info">${plural(hojeNovos, 'paciente novo', 'pacientes novos')} hoje</span>
+      <span class="barra-info">${plural(hojeNovos, `${T.pessoa} novo`, `${T.pessoas} novos`)} hoje</span>
     </div>
 
     <nav class="pilulas" aria-label="Ir para etapa">${ETAPAS.map(e =>

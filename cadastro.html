@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141416">
   <title>Entrar ou cadastrar · Isso! CRM</title>
-  <meta name="description" content="Cadastre seu consultório no Isso! CRM: o CRM do consultório odontológico.">
+  <meta name="description" content="Isso! CRM: o CRM para dentistas, médicos e clínicas de estética.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Ctext x='32' y='47' font-family='Georgia,serif' font-size='44' font-weight='600' text-anchor='middle' fill='%23E8604F'%3E!%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,15 +17,15 @@
     <section class="cad-marca">
       <span class="logo logo-medio"><span class="logo-mark">isso<span class="bang">!</span></span><span class="logo-crm">CRM</span></span>
       <div class="cad-texto">
-        <h1>O CRM do consultório odontológico.</h1>
-        <p class="cad-lead">Do “oi, quanto custa a lente?” no WhatsApp até o tratamento fechado. Sem planilha, sem paciente esquecido.</p>
+        <h1 id="m-titulo">O CRM do consultório odontológico.</h1>
+        <p class="cad-lead"><span id="m-pitch">Do “oi, quanto custa a lente?” no WhatsApp até o tratamento fechado.</span> Sem planilha, sem <span data-t="pessoa">paciente</span> esquecido.</p>
         <ul class="cad-lista">
-          <li><b>Funil de pacientes</b><span>Quem chamou, quem marcou avaliação, quem recebeu orçamento e quem fechou.</span></li>
+          <li><b>Funil de <span data-t="pessoas">pacientes</span></b><span>Quem chamou, quem marcou <span data-t="aval">avaliação</span>, quem recebeu proposta e quem fechou.</span></li>
           <li><b>Retornos do dia</b><span>A recepção abre e já sabe com quem falar, com mensagem pronta no WhatsApp.</span></li>
-          <li><b>Faturamento por dia, semana e mês</b><span>Calendário com cada tratamento fechado e de onde veio cada paciente.</span></li>
+          <li><b>Faturamento por dia, semana e mês</b><span>Calendário com cada <span data-t="trat">tratamento</span> fechado e de onde veio cada <span data-t="pessoa">paciente</span>.</span></li>
         </ul>
       </div>
-      <p class="cad-rodape">Seus dados ficam protegidos e só a sua equipe enxerga os pacientes do consultório.</p>
+      <p class="cad-rodape">Seus dados ficam protegidos e só a sua equipe enxerga os seus <span data-t="pessoas">pacientes</span>.</p>
     </section>
 
     <section class="cad-form">
@@ -37,26 +37,27 @@
 
         <div id="painel-criar" role="tabpanel" aria-labelledby="tab-criar" class="painel-cad">
         <ol class="passos" aria-label="Etapas do cadastro">
-          <li class="on" data-passo-ind="1"><span>1</span>Consultório</li>
+          <li class="on" data-passo-ind="1"><span>1</span>Sua área</li>
           <li data-passo-ind="2"><span>2</span>Acesso</li>
           <li data-passo-ind="3"><span>3</span>Pronto</li>
         </ol>
 
         <form id="f-cadastro" novalidate>
           <fieldset class="passo" data-passo="1">
-            <legend><span class="sobre">Teste grátis por <b id="dias-teste">14</b> dias, sem cartão</span>Conte sobre o seu consultório</legend>
-            <label>Nome do consultório ou clínica *<input name="clinica_nome" required maxlength="120" autocomplete="organization" placeholder="Ex.: Odonto Sorriso"></label>
+            <legend><span class="sobre">Teste grátis por <b id="dias-teste">14</b> dias, sem cartão</span>Qual é a sua área?</legend>
+            <div class="areas" role="radiogroup" aria-label="Tipo de profissional" id="areas"></div>
+            <label><span>Nome <span data-p="localDo">do consultório</span> *</span><input name="clinica_nome" required maxlength="120" autocomplete="organization" placeholder="Ex.: Odonto Sorriso" id="m-ex-nome"></label>
             <div class="grid2">
               <label>Seu nome *<input name="responsavel" required maxlength="120" autocomplete="name" placeholder="Dr(a). Nome Sobrenome"></label>
-              <label><span>CRO <span class="opc">opcional</span></span><input name="cro" maxlength="30" placeholder="Ex.: CRO-MG 12345"></label>
+              <label><span><span id="m-registro">CRO</span> <span class="opc">opcional</span></span><input name="cro" maxlength="30" placeholder="Ex.: CRO-MG 12345" id="m-registro-ex"></label>
             </div>
-            <label>WhatsApp do consultório *<input name="whatsapp" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="(31) 99999-9999"></label>
+            <label><span>WhatsApp <span data-p="localDo">do consultório</span> *</span><input name="whatsapp" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="(31) 99999-9999"></label>
             <div class="grid-cidade">
               <label>Cidade *<input name="cidade" required maxlength="80" autocomplete="address-level2"></label>
               <label>UF *<select name="uf" required autocomplete="address-level1"><option value="">—</option></select></label>
             </div>
             <fieldset class="escolha">
-              <legend>Quantos dentistas atendem no consultório?</legend>
+              <legend>Quantos <span data-p="profissionais">dentistas</span> atendem <span data-p="noLocal">no consultório</span>?</legend>
               <div class="seg" id="seg-dentistas"></div>
             </fieldset>
             <p class="erro" data-erro="1" hidden></p>
@@ -72,7 +73,7 @@
             <p class="erro" data-erro="2" hidden></p>
             <div class="cad-acoes">
               <button type="button" class="btn btn-lg" data-ir="1">Voltar</button>
-              <button type="submit" class="btn btn-primary btn-lg flex1">Criar meu consultório</button>
+              <button type="submit" class="btn btn-primary btn-lg flex1" id="btn-criar">Criar minha conta</button>
             </div>
           </fieldset>
         </form>
@@ -84,14 +85,14 @@
 
         <div id="painel-entrar" role="tabpanel" aria-labelledby="tab-entrar" class="painel-cad" hidden>
           <form id="f-entrar" class="passo" novalidate>
-            <div class="leg"><span class="sobre">Bem-vindo(a) de volta</span><h1 class="leg-h">Entre no seu consultório</h1></div>
+            <div class="leg"><span class="sobre">Bem-vindo(a) de volta</span><h1 class="leg-h">Entre na sua conta</h1></div>
             <label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@consultorio.com.br"></label>
             <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
             <p class="erro" id="erro-entrar" hidden></p>
             <button type="submit" class="btn btn-primary btn-lg btn-bloco">Entrar</button>
             <button type="button" class="link link-centro" id="esqueci">Esqueci minha senha</button>
           </form>
-          <p class="cad-login">Ainda não tem conta? <button type="button" class="link" data-aba-cad="criar">Cadastre seu consultório</button></p>
+          <p class="cad-login">Ainda não tem conta? <button type="button" class="link" data-aba-cad="criar">Crie sua conta</button></p>
         </div>
       </div>
     </section>

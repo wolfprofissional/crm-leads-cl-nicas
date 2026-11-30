@@ -1,7 +1,7 @@
 // =====================================================================
 //  RESULTADOS — calendário diário, semanal, mensal e filtro de datas
 // =====================================================================
-import { ETAPAS } from './config.js';
+import { ETAPAS, T } from './config.js';
 import { state } from './state.js';
 import {
   $, $$, esc, brl, brlCurto, pct, plural, hoje, kDate, somarDias, diaDe, diasEntre, inicioSemana, inicioMes, fimMes,
@@ -174,7 +174,7 @@ function tabelaGrupos(ini, fim) {
       </div>
     </header>
     <div class="scroll"><table class="tabela">
-      <thead><tr><th>Período</th><th>Atendimentos</th><th>Avaliações</th><th>Fechados</th><th>Faturamento</th><th>Conversão</th></tr></thead>
+      <thead><tr><th>Período</th><th>Atendimentos</th><th>${T.Avals}</th><th>Fechados</th><th>Faturamento</th><th>Conversão</th></tr></thead>
       <tbody>${bs.map(b => `<tr class="${b.t.at || b.t.fat ? '' : 'zero'}" data-ir-a="${b.a}" data-ir-b="${b.b}">
         <td>${esc(b.longo)}</td><td>${b.t.at}</td><td>${b.t.av}</td><td>${b.t.vd}</td><td>${brl(b.t.fat)}</td><td>${b.t.at ? pct(b.t.conv) : '—'}</td></tr>`).join('')}
       </tbody>
@@ -193,7 +193,7 @@ function tabelaDimensao(titulo, chave, leadsAt, fechados, limite = 8) {
   return `<section class="painel">
     <header class="painel-head"><h2>${titulo}</h2></header>
     ${linhas.length ? `<div class="scroll"><table class="tabela tabela-dim">
-      <thead><tr><th>${chave === 'origem' ? 'Origem' : 'Tratamento'}</th><th>Atend.</th><th>Fechados</th><th class="th-fat">Faturamento</th></tr></thead>
+      <thead><tr><th>${chave === 'origem' ? 'Origem' : T.Trat}</th><th>Atend.</th><th>Fechados</th><th class="th-fat">Faturamento</th></tr></thead>
       <tbody>${linhas.map(([k, x]) => `<tr><td>${esc(k)}</td><td>${x.at}</td><td>${x.vd}</td>
         <td class="td-fat"><span class="mini-barra" style="width:${(x.fat / max) * 100}%"></span><span>${brl(x.fat)}</span></td></tr>`).join('')}</tbody>
     </table></div>` : '<p class="muted small">Sem dados no período.</p>'}
@@ -213,7 +213,7 @@ function funilConversao(leadsAt) {
   const n = leadsAt.length || 1;
   const linhas = [{ rot: 'Chegaram', v: leadsAt.length }, ...passos.map(e => ({ rot: ETAPAS.find(x => x.id === e).nome, v: leadsAt.filter(l => alcancou(l, e)).length }))];
   return `<section class="painel">
-    <header class="painel-head"><h2>Do primeiro contato ao tratamento</h2><span class="painel-total">quem chegou no período</span></header>
+    <header class="painel-head"><h2>Do primeiro contato ao ${T.trat}</h2><span class="painel-total">quem chegou no período</span></header>
     <ul class="funil-conv">${linhas.map(x => `<li>
       <span class="fc-rot">${esc(x.rot)}</span>
       <span class="fc-trilho"><span class="fc-barra" style="width:${Math.max(1, (x.v / n) * 100)}%"></span></span>
@@ -242,12 +242,12 @@ function listaDia(k) {
   const av = state.leads.filter(l => l.data_avaliacao && diaDe(l.data_avaliacao) === k).sort((a, b) => a.data_avaliacao.localeCompare(b.data_avaliacao));
   const li = (l, extra) => `<li><button data-action="abrir" data-id="${esc(l.id)}"><strong>${esc(l.nome)}</strong><span>${esc(l.procedimento || '—')} · ${esc(extra)}</span></button></li>`;
   return `<div class="dia-listas">
-    <section class="painel"><header class="painel-head"><h2>Tratamentos fechados</h2><span class="painel-total">${brl(vd.reduce((s, l) => s + (Number(l.valor) || 0), 0))}</span></header>
-      ${vd.length ? `<ul class="mini-lista">${vd.map(l => li(l, brl(l.valor))).join('')}</ul>` : '<p class="muted small">Nenhuma venda neste dia.</p>'}</section>
-    <section class="painel"><header class="painel-head"><h2>Avaliações do dia</h2><span class="painel-total">${av.length}</span></header>
-      ${av.length ? `<ul class="mini-lista">${av.map(l => li(l, hora(l.data_avaliacao) + ' · ' + etapaNome(l.etapa))).join('')}</ul>` : '<p class="muted small">Nenhuma avaliação neste dia.</p>'}</section>
+    <section class="painel"><header class="painel-head"><h2>${T.Trats} ${T.fechados}</h2><span class="painel-total">${brl(vd.reduce((s, l) => s + (Number(l.valor) || 0), 0))}</span></header>
+      ${vd.length ? `<ul class="mini-lista">${vd.map(l => li(l, brl(l.valor))).join('')}</ul>` : `<p class="muted small">Nenhum ${T.trat} ${T.fechado} neste dia.</p>`}</section>
+    <section class="painel"><header class="painel-head"><h2>${T.Avals} do dia</h2><span class="painel-total">${av.length}</span></header>
+      ${av.length ? `<ul class="mini-lista">${av.map(l => li(l, hora(l.data_avaliacao) + ' · ' + etapaNome(l.etapa))).join('')}</ul>` : `<p class="muted small">Nenhuma ${T.aval} neste dia.</p>`}</section>
     <section class="painel"><header class="painel-head"><h2>Atendimentos do dia</h2><span class="painel-total">${at.length}</span></header>
-      ${at.length ? `<ul class="mini-lista">${at.map(l => li(l, l.origem + ' · ' + etapaNome(l.etapa))).join('')}</ul>` : '<p class="muted small">Ninguém chegou neste dia.</p>'}</section>
+      ${at.length ? `<ul class="mini-lista">${at.map(l => li(l, l.origem + ' · ' + etapaNome(l.etapa))).join('')}</ul>` : `<p class="muted small">Nenhum ${T.pessoa} novo neste dia.</p>`}</section>
   </div>`;
 }
 
@@ -297,9 +297,9 @@ export function render() {
       </div>
       <div class="kpis">
         ${kpi('Atendimentos', t.at, delta(t.at, p.at), n > 1 ? `${(t.at / n).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} por dia` : '')}
-        ${kpi('Avaliações', t.av, delta(t.av, p.av))}
-        ${kpi('Tratamentos fechados', t.vd, delta(t.vd, p.vd))}
-        ${kpi('Conversão', pct(t.conv), delta(t.conv, p.conv), 'atendimentos que viraram tratamento')}
+        ${kpi(T.Avals, t.av, delta(t.av, p.av))}
+        ${kpi(`${T.Trats} ${T.fechados}`, t.vd, delta(t.vd, p.vd))}
+        ${kpi('Conversão', pct(t.conv), delta(t.conv, p.conv), `atendimentos que viraram ${T.trat}`)}
         ${kpi('Ticket médio', brl(t.ticket), delta(t.ticket, p.ticket))}
         ${kpi('Faturamento por dia', brl(t.fatDia), delta(t.fatDia, p.fatDia), 'média do período')}
       </div>
@@ -315,8 +315,8 @@ export function render() {
     ${tabelaGrupos(ini, fim)}` : ''}
 
     <div class="duas">
-      ${tabelaDimensao('De onde vêm os pacientes', 'origem', leadsAt, fechados)}
-      ${tabelaDimensao('Tratamentos', 'procedimento', leadsAt, fechados)}
+      ${tabelaDimensao(`De onde vêm os ${T.pessoas}`, 'origem', leadsAt, fechados)}
+      ${tabelaDimensao(T.Trats, 'procedimento', leadsAt, fechados)}
     </div>
     <div class="duas">
       ${funilConversao(leadsAt)}

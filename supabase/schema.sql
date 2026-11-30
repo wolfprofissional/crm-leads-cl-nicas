@@ -197,6 +197,11 @@ alter table public.clinicas add column if not exists dentistas        text;
 alter table public.clinicas add column if not exists status           text not null default 'ativa';
 alter table public.clinicas add column if not exists teste_ate        date;
 alter table public.clinicas add column if not exists aceite_termos_em timestamptz;
+alter table public.clinicas add column if not exists especialidade    text not null default 'odonto';
+
+do $$ begin
+  alter table public.clinicas add constraint clinicas_especialidade_check check (especialidade in ('odonto', 'medicina', 'estetica'));
+exception when duplicate_object then null; end $$;
 
 do $$ begin
   alter table public.clinicas add constraint clinicas_status_check check (status in ('teste', 'ativa', 'suspensa'));
@@ -216,10 +221,11 @@ begin
   end if;
 
   insert into public.clinicas (nome, whatsapp, responsavel, cro, email, cidade, uf, dentistas,
-                               status, teste_ate, aceite_termos_em)
+                               status, teste_ate, aceite_termos_em, especialidade)
   values (left(trim(m->>'clinica_nome'), 120), left(m->>'whatsapp', 30), left(m->>'responsavel', 120),
           left(m->>'cro', 30), new.email, left(m->>'cidade', 80), left(upper(m->>'uf'), 2), left(m->>'dentistas', 20),
-          'teste', current_date + dias_teste, now())
+          'teste', current_date + dias_teste, now(),
+          case when m->>'especialidade' in ('odonto', 'medicina', 'estetica') then m->>'especialidade' else 'odonto' end)
   returning id into cid;
 
   insert into public.membros (clinica_id, user_id, papel) values (cid, new.id, 'dono');

@@ -1,12 +1,15 @@
 // =====================================================================
 //  Isso! CRM — página de cadastro do consultório
 // =====================================================================
-import { CONFIG } from './config.js';
+import { CONFIG, PERFIS, aplicarPerfil, T } from './config.js';
 import { createStore } from './store.js';
 import { $, $$, esc, toast } from './util.js';
 
 const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 const DENTISTAS = ['Só eu', '2 a 3', '4 a 6', '7 ou mais'];
+const TIPOS = { dentista: 'odonto', odonto: 'odonto', medico: 'medicina', medicina: 'medicina', estetica: 'estetica', esteticista: 'estetica' };
+const EX_NOME = { odonto: 'Ex.: Odonto Sorriso', medicina: 'Ex.: Clínica Dr. Silva', estetica: 'Ex.: Studio Bella Estética' };
+let perfil = 'odonto';
 
 const form = $('#f-cadastro');
 let store;
@@ -17,6 +20,12 @@ function init() {
   form.uf.insertAdjacentHTML('beforeend', UFS.map(u => `<option ${u === 'MG' ? 'selected' : ''}>${u}</option>`).join(''));
   $('#seg-dentistas').innerHTML = DENTISTAS.map((d, i) =>
     `<label class="seg-op"><input type="radio" name="dentistas" value="${esc(d)}" ${i === 0 ? 'checked' : ''}><span>${esc(d)}</span></label>`).join('');
+
+  $('#areas').innerHTML = Object.values(PERFIS).map(p =>
+    `<label class="area-op"><input type="radio" name="especialidade" value="${p.id}"><span><b>${esc(p.rotulo)}</b><small>${esc(p.area)}</small></span></label>`).join('');
+  $('#areas').addEventListener('change', e => { if (e.target.name === 'especialidade') escolherPerfil(e.target.value); });
+  const tipoUrl = TIPOS[(new URLSearchParams(location.search).get('tipo') || '').toLowerCase()];
+  escolherPerfil(tipoUrl || 'odonto');
 
   form.whatsapp.addEventListener('input', e => { e.target.value = mascaraTel(e.target.value); });
   $$('[data-ir]').forEach(b => b.addEventListener('click', () => {
@@ -70,6 +79,22 @@ async function esqueci() {
   } catch (err) { toast(err.message, 'erro'); }
 }
 
+function escolherPerfil(id) {
+  perfil = id;
+  const p = aplicarPerfil(id);
+  const radio = form.querySelector(`input[name=especialidade][value="${id}"]`);
+  if (radio) radio.checked = true;
+  $('#m-titulo').textContent = p.slogan + '.';
+  $('#m-pitch').textContent = p.pitch;
+  $('#m-registro').textContent = p.registro;
+  $('#m-registro-ex').placeholder = p.registroEx;
+  $('#m-ex-nome').placeholder = EX_NOME[id];
+  form.responsavel.placeholder = id === 'estetica' ? 'Nome e sobrenome' : 'Dr(a). Nome Sobrenome';
+  $$('[data-t]').forEach(el => { el.textContent = T[el.dataset.t]; });
+  $$('[data-p]').forEach(el => { el.textContent = p[el.dataset.p]; });
+  document.title = 'Cadastro · ' + CONFIG.APP_NAME + ' ' + p.area;
+}
+
 function mascaraTel(v) {
   const d = v.replace(/\D/g, '').slice(0, 11);
   if (d.length <= 2) return d.length ? `(${d}` : '';
@@ -101,7 +126,7 @@ function erro(passo, msg, campo) {
 function validar(passo) {
   const v = n => (form[n].value || '').trim();
   if (passo === 1) {
-    if (!v('clinica_nome')) return erro(1, 'Informe o nome do consultório.', 'clinica_nome');
+    if (!v('clinica_nome')) return erro(1, `Informe o nome ${PERFIS[perfil].localDo}.`, 'clinica_nome');
     if (!v('responsavel')) return erro(1, 'Informe o seu nome.', 'responsavel');
     if (v('whatsapp').replace(/\D/g, '').length < 10) return erro(1, 'Informe um WhatsApp com DDD.', 'whatsapp');
     if (!v('cidade')) return erro(1, 'Informe a cidade.', 'cidade');
@@ -132,6 +157,7 @@ async function enviar(e) {
     cidade: f.get('cidade').trim(),
     uf: f.get('uf'),
     dentistas: f.get('dentistas'),
+    especialidade: perfil,
   };
   try {
     if (!store) store = await createStore();
@@ -140,7 +166,7 @@ async function enviar(e) {
     sucesso(dados, r);
   } catch (err) {
     erro(2, err.message);
-    btn.disabled = false; btn.textContent = 'Criar meu consultório';
+    btn.disabled = false; btn.textContent = 'Criar minha conta';
   }
 }
 
@@ -150,8 +176,8 @@ function sucesso(d, r) {
   if (r.sessao && r.demo) {
     ok.innerHTML = `<span class="ok-mark">isso<span class="bang">!</span></span>
       <h2>Bem-vindo(a), ${esc(primeiro)}.</h2>
-      <p>O <b>${esc(d.clinica_nome)}</b> foi criado, vazio e pronto para receber os primeiros pacientes. Abrindo seu painel…</p>
-      <p class="muted small">Versão de demonstração: este consultório fica salvo só neste navegador.</p>
+      <p>O <b>${esc(d.clinica_nome)}</b> foi criado, vazio e pronto para receber os primeiros ${T.pessoas}. Abrindo seu painel…</p>
+      <p class="muted small">Versão de demonstração: esta conta fica salva só neste navegador.</p>
       <a class="btn btn-primary btn-lg btn-bloco" href="index.html">Abrir meu painel</a>`;
     setTimeout(() => { location.href = 'index.html'; }, 2500);
   } else if (r.sessao) {
