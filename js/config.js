@@ -91,6 +91,23 @@ export const PERFIS = {
     exProc: 'Ex.: limpeza de pele, pacote de drenagem', exObs: 'Ex.: quer pacote de 10 sessões, prefere sábado, quer parcelar…',
     exNota: 'Anotar (ex.: enviei os valores do pacote)', pitch: 'Do “oi, quanto custa a limpeza de pele?” no WhatsApp até o pacote fechado.',
   },
+  veterinaria: {
+    id: 'veterinaria', rotulo: 'Veterinário(a)', area: 'Veterinária', selo: 'Vet',
+    slogan: 'O CRM da clínica veterinária',
+    local: 'clínica', Local: 'Clínica', localDo: 'da clínica', noLocal: 'na clínica',
+    profissionais: 'veterinários', registro: 'CRMV', registroEx: 'Ex.: CRMV-MG 12345',
+    t: { pessoa: 'tutor', pessoas: 'tutores', novo: 'Novo tutor', novos: 'novos', o: 'o',
+         aval: 'consulta', avals: 'consultas', trat: 'serviço', trats: 'serviços', fechado: 'fechado', fechados: 'fechados' },
+    etapas: { novo: ['Novo tutor', 'Novos'], contato: ['Em conversa', 'Conversa'], agendado: ['Consulta marcada', 'Marcada'],
+              compareceu: ['Atendido / orçamento', 'Atendido'], fechou: ['Fechou serviço', 'Fechou'], perdido: ['Não fechou', 'Não fechou'] },
+    procedimentos: ['Consulta', 'Vacinação', 'Castração', 'Check-up / exames', 'Cirurgia', 'Limpeza de tártaro',
+      'Dermatologia', 'Ortopedia', 'Microchipagem', 'Internação', 'Banho e tosa', 'Plano de saúde pet'],
+    motivos: ['Preço', 'Não respondeu', 'Vai pensar / sem urgência', 'Fechou com outra clínica', 'Distância / horário', 'Outro'],
+    msg: 'Oi, {nome}! Tudo bem? Aqui é da {clinica} 🐾 Vi sua mensagem e já vou te ajudar.',
+    confirma: 'Oi, {nome}! Passando para confirmar a consulta do seu pet {quando} aqui na {clinica}. Podemos confirmar? 🐾',
+    exProc: 'Ex.: castração, vacinas, check-up', exObs: 'Ex.: nome do pet, espécie e idade, prefere sábado…',
+    exNota: 'Anotar (ex.: enviei o orçamento da castração)', pitch: 'Do “oi, quanto custa a castração?” no WhatsApp até o serviço fechado.',
+  },
 };
 
 export const PERFIL_PADRAO = 'odonto';

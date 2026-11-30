@@ -567,7 +567,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @media (max-width: 640px) { .selo-perfil { display: none; } }
 
 /* ---------- escolha da área no cadastro ---------- */
-.areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .area-op { position: relative; flex-direction: row; cursor: pointer; }
 .area-op input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
 .area-op span { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 14px 14px 12px; border-radius: 14px; border: 1.5px solid var(--pedra-2); background: var(--papel); transition: border-color .15s, background .15s; }

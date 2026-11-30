@@ -7,8 +7,8 @@ import { $, $$, esc, toast } from './util.js';
 
 const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 const DENTISTAS = ['Só eu', '2 a 3', '4 a 6', '7 ou mais'];
-const TIPOS = { dentista: 'odonto', odonto: 'odonto', medico: 'medicina', medicina: 'medicina', estetica: 'estetica', esteticista: 'estetica' };
-const EX_NOME = { odonto: 'Ex.: Odonto Sorriso', medicina: 'Ex.: Clínica Dr. Silva', estetica: 'Ex.: Studio Bella Estética' };
+const TIPOS = { dentista: 'odonto', odonto: 'odonto', medico: 'medicina', medicina: 'medicina', estetica: 'estetica', esteticista: 'estetica', vet: 'veterinaria', veterinario: 'veterinaria', veterinaria: 'veterinaria' };
+const EX_NOME = { odonto: 'Ex.: Odonto Sorriso', medicina: 'Ex.: Clínica Dr. Silva', estetica: 'Ex.: Studio Bella Estética', veterinaria: 'Ex.: Clínica Vet Amigo Fiel' };
 let perfil = 'odonto';
 
 const form = $('#f-cadastro');
