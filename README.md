@@ -1,3 +1,6 @@
+> ⚠️ **Este repositório não é mais usado.** O Isso! CRM agora fica em https://issoagenciadesejo.com.br/isso-crm/ (código no repositório `site-isso-agencia`, pasta `isso-crm/`).
+> As páginas daqui só redirecionam para o endereço novo, mantendo links de cadastro e de convite.
+
 # Isso! CRM — o CRM para dentistas, médicos, clínicas de estética e veterinárias
 
 **No ar (testes):** https://wolfprofissional.github.io/crm-leads-cl-nicas/ · cadastro: https://wolfprofissional.github.io/crm-leads-cl-nicas/cadastro.html
